@@ -14,6 +14,7 @@ import {
   LogOut,
   Mail,
   Newspaper,
+  SearchCheck,
   Settings,
   Tag,
   Tags,
@@ -37,6 +38,7 @@ const navigation = [
   { name: 'Subscribers', href: '/admin/subscribers', icon: Users },
   { name: 'Newsletter', href: '/admin/newsletter', icon: Mail },
   { name: 'Settings', href: '/admin/settings', icon: Settings },
+  { name: 'SEO Manager', href: '/admin/seo', icon: SearchCheck },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
 ];
 

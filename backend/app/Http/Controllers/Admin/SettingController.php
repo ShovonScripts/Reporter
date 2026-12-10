@@ -63,7 +63,7 @@ class SettingController extends Controller
         }
 
         foreach ($validated as $key => $value) {
-            $type = is_bool($value) ? 'boolean' : null;
+            $type = is_bool($value) ? 'boolean' : (is_array($value) ? 'json' : 'text');
             SiteSetting::set($key, $value, $type);
         }
 

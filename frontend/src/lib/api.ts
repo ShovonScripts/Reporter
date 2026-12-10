@@ -315,6 +315,10 @@ class ApiClient {
     return this.client.put(`/admin/media/${id}`, data);
   }
 
+  async adminGetMediaItem(id: number) {
+    return this.client.get(`/admin/media/${id}`);
+  }
+
   async adminResizeMedia(
     id: number,
     data: { width?: number; height?: number; mode?: 'fit' | 'cover' | 'stretch' }

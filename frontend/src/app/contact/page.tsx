@@ -1,6 +1,7 @@
-import Link from 'next/link';
 import { Metadata } from 'next';
 import ContactForm from '@/components/ContactForm';
+import SiteFooter from '@/components/SiteFooter';
+import SiteHeader from '@/components/SiteHeader';
 import { getProfile } from '@/lib/server-api';
 
 export const metadata: Metadata = {
@@ -17,54 +18,74 @@ function readDetail(details: Record<string, unknown>, key: string): string {
 
 export default async function ContactPage() {
   const profile = await getProfile();
+  const journalistName = profile?.journalist_name || 'ProDo Reporter';
   const details = profile?.contact_details ?? {};
   const email = readDetail(details, 'email');
   const phone = readDetail(details, 'phone');
   const location = readDetail(details, 'location');
 
   return (
-    <main className="min-h-screen bg-paper text-ink font-serif">
-      <header className="border-b border-hairline">
-        <div className="max-w-3xl mx-auto px-4 py-8">
-          <Link href="/" className="text-sm text-muted hover:text-ink">
-            ← Home
-          </Link>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mt-2">Contact</h1>
-          <p className="text-muted mt-2">
+    <div className="min-h-screen bg-paper text-ink font-serif flex flex-col">
+      <SiteHeader journalistName={journalistName} activeNav="contact" compact />
+
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-10 md:py-12">
+        <div className="border-b-2 border-ink pb-6 mb-10">
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
+            Tips, Corrections &amp; Inquiries
+          </span>
+          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-ink mt-2">
+            Contact
+          </h1>
+          <p className="font-sans text-base text-muted mt-2 max-w-2xl">
             For tips, corrections, or collaboration inquiries. Confidential tips are welcome.
           </p>
         </div>
-      </header>
 
-      <div className="max-w-3xl mx-auto px-4 py-10 grid gap-10 md:grid-cols-[1fr,280px]">
-        <section>
-          <ContactForm />
-        </section>
+        <div className="grid gap-10 md:grid-cols-[1fr_300px]">
+          <section className="border border-hairline bg-white p-6 md:p-8">
+            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-6 border-b border-hairline pb-2">
+              Send a Message
+            </h2>
+            <ContactForm />
+          </section>
 
-        <aside className="text-sm space-y-4">
-          <h2 className="text-lg font-bold">Direct</h2>
-          {email ? (
-            <p>
-              <span className="text-muted block">Email</span>
-              <a href={`mailto:${email}`} className="text-accent hover:underline">{email}</a>
-            </p>
-          ) : (
-            <p className="text-muted">Use the form to get in touch.</p>
-          )}
-          {phone && (
-            <p>
-              <span className="text-muted block">Phone</span>
-              {phone}
-            </p>
-          )}
-          {location && (
-            <p>
-              <span className="text-muted block">Based in</span>
-              {location}
-            </p>
-          )}
-        </aside>
-      </div>
-    </main>
+          <aside className="bg-manila border border-hairline p-6 self-start font-sans text-sm space-y-5">
+            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium border-b border-hairline pb-2">
+              Direct Channels
+            </h2>
+            {email ? (
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">
+                  Email
+                </span>
+                <a href={`mailto:${email}`} className="text-accent font-medium hover:underline break-all">
+                  {email}
+                </a>
+              </div>
+            ) : (
+              <p className="text-muted">Use the form to get in touch.</p>
+            )}
+            {phone && (
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">
+                  Phone / Signal
+                </span>
+                <span className="text-ink">{phone}</span>
+              </div>
+            )}
+            {location && (
+              <div>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">
+                  Based In
+                </span>
+                <span className="text-ink">{location}</span>
+              </div>
+            )}
+          </aside>
+        </div>
+      </main>
+
+      <SiteFooter journalistName={journalistName} />
+    </div>
   );
 }

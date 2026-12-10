@@ -29,37 +29,36 @@ class NewsletterController extends Controller
                 ]);
             }
 
-            $confirmToken = Subscriber::generateToken();
+            $unsubscribeToken = Subscriber::generateToken();
             $existing->update([
-                'status' => 'pending',
+                'status' => 'confirmed',
+                'confirmed_at' => now(),
+                'confirm_token_hash' => null,
                 'source' => $request->source ?? $existing->source,
                 'consent_text_version' => $this->getConsentVersion(),
             ]);
-            $existing->setConfirmToken($confirmToken);
+            $existing->setUnsubscribeToken($unsubscribeToken);
             $existing->save();
 
-            $this->sendConfirmationEmail($existing, $confirmToken);
-
             return response()->json([
-                'message' => 'Confirmation email sent. Please check your inbox.',
+                'message' => 'You are now subscribed!',
             ]);
         }
 
         $subscriber = Subscriber::create([
             'email' => $request->email,
-            'status' => 'pending',
+            'status' => 'confirmed',
+            'confirmed_at' => now(),
             'source' => $request->source ?? 'website',
             'consent_text_version' => $this->getConsentVersion(),
         ]);
 
-        $confirmToken = Subscriber::generateToken();
-        $subscriber->setConfirmToken($confirmToken);
+        $unsubscribeToken = Subscriber::generateToken();
+        $subscriber->setUnsubscribeToken($unsubscribeToken);
         $subscriber->save();
 
-        $this->sendConfirmationEmail($subscriber, $confirmToken);
-
         return response()->json([
-            'message' => 'Confirmation email sent. Please check your inbox to complete your subscription.',
+            'message' => 'You are now subscribed!',
         ]);
     }
 

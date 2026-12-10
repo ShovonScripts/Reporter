@@ -25,7 +25,7 @@ export default function NewsletterForm({ buttonLabel = 'Subscribe' }: { buttonLa
     try {
       await api.subscribeNewsletter(email.trim(), 'website');
       setStatus('success');
-      setMessage('Check your inbox to confirm your subscription.');
+      setMessage('You are now subscribed!');
       setEmail('');
     } catch (error) {
       const axiosError = error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };

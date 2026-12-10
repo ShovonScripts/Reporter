@@ -20,35 +20,22 @@ class NewsletterAndContactTest extends TestCase
 
     public function test_newsletter_subscribe_and_confirm_flow(): void
     {
-        Mail::fake();
-
         $this->postJson('/api/v1/newsletter/subscribe', [
             'email' => 'reader@example.com',
             'source' => 'homepage',
-        ])->assertOk();
+        ])->assertOk()
+            ->assertJsonPath('message', 'You are now subscribed!');
 
         $subscriber = Subscriber::where('email', 'reader@example.com')->first();
         $this->assertNotNull($subscriber);
-        $this->assertEquals('pending', $subscriber->status);
-
-        $sentToken = null;
-        Mail::assertQueued(NewsletterConfirmation::class, function (NewsletterConfirmation $mail) use (&$sentToken) {
-            if ($mail->hasTo('reader@example.com')) {
-                $sentToken = basename((string) parse_url($mail->confirmUrl, PHP_URL_PATH));
-
-                return true;
-            }
-
-            return false;
-        });
-
-        $this->assertNotNull($sentToken);
-
-        $this->getJson("/api/v1/newsletter/confirm/{$sentToken}")
-            ->assertOk();
-
-        $subscriber->refresh();
         $this->assertEquals('confirmed', $subscriber->status);
+        $this->assertNotNull($subscriber->confirmed_at);
+
+        // Duplicate confirmed subscription returns validation error
+        $this->postJson('/api/v1/newsletter/subscribe', [
+            'email' => 'reader@example.com',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['email']);
 
         $this->getJson('/api/v1/newsletter/confirm/invalid-token')
             ->assertStatus(400);

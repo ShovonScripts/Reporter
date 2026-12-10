@@ -37,10 +37,13 @@ class SubscriberController extends Controller
 
     public function export(Request $request): JsonResponse
     {
-        $status = $request->get('status', 'confirmed');
-        $subscribers = Subscriber::where('status', $status)
-            ->orderBy('confirmed_at')
-            ->get(['email', 'confirmed_at', 'source', 'consent_text_version']);
+        $query = Subscriber::query()->orderByDesc('created_at');
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->get('status'));
+        }
+
+        $subscribers = $query->get(['email', 'status', 'confirmed_at', 'source', 'consent_text_version']);
 
         return response()->json($subscribers);
     }

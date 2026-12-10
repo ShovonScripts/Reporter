@@ -54,7 +54,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
       <ReadingProgressBar />
-      <SiteHeader journalistName={journalistName} activeNav="archive" />
+      <SiteHeader
+        journalistName={journalistName}
+        activeNav="archive"
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
 
       <article className="flex-1">
         <header className="border-b border-hairline">
@@ -190,12 +195,21 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
             {/* Author Block */}
             <section className="mt-16 rounded-2xl bg-manila p-6 flex items-center gap-4">
-              <div
-                aria-hidden="true"
-                className="w-12 h-12 rounded-full bg-ink text-paper flex items-center justify-center font-serif text-lg font-medium flex-shrink-0"
-              >
-                {journalistName.charAt(0).toUpperCase()}
-              </div>
+              {profile?.portrait_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={profile.portrait_url}
+                  alt={journalistName}
+                  className="w-14 h-14 rounded-full object-cover object-top border border-hairline flex-shrink-0"
+                />
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-12 rounded-full bg-ink text-paper flex items-center justify-center font-serif text-lg font-medium flex-shrink-0"
+                >
+                  {journalistName.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div>
                 <p className="font-serif text-lg font-medium text-ink">{journalistName}</p>
                 <p className="text-sm text-muted">
@@ -230,7 +244,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </main>
       </article>
 
-      <SiteFooter journalistName={journalistName} footerText={footerText} />
+      <SiteFooter
+        journalistName={journalistName}
+        footerText={footerText}
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
     </div>
   );
 }

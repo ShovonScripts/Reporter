@@ -33,6 +33,10 @@ class SettingController extends Controller
             'contact_intro' => 'nullable|string|max:500',
             'contact_notification_email' => 'nullable|email|max:255',
             'accent_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'portrait_media_id' => 'nullable|integer|exists:media,id',
+            'show_photography' => 'nullable|boolean',
+            'show_achievements' => 'nullable|boolean',
+            'show_profile_page' => 'nullable|boolean',
             'social_links' => 'nullable|array',
             'social_links.*' => 'nullable|string|url|max:500',
             'contact_details' => 'nullable|array',
@@ -46,7 +50,8 @@ class SettingController extends Controller
         }
 
         foreach ($validated as $key => $value) {
-            SiteSetting::set($key, $value);
+            $type = is_bool($value) ? 'boolean' : null;
+            SiteSetting::set($key, $value, $type);
         }
 
         $settings = SiteSetting::allAsArray();

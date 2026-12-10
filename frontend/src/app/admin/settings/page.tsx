@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { AtSign, Globe, Mail, Shield } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
+import MediaPickerField from '@/components/admin/MediaPickerField';
 
 const settingsSchema = z.object({
   site_name: z.string().max(255).optional(),
@@ -20,6 +21,7 @@ const settingsSchema = z.object({
   newsletter_heading: z.string().max(255).optional(),
   contact_intro: z.string().max(500).optional(),
   accent_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Use 6-digit hex like #26356B').optional().or(z.literal('')),
+  portrait_media_id: z.number().int().positive().nullable().optional(),
   social_links: z.array(z.string().url().or(z.literal(''))).optional().default([]),
   contact_details: z.string().optional(),
   contact_notification_email: z.string().email().optional().or(z.literal('')),
@@ -51,6 +53,7 @@ export default function AdminSettingsPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const {
+    control,
     register,
     handleSubmit,
     setValue,
@@ -69,6 +72,7 @@ export default function AdminSettingsPage() {
       newsletter_heading: '',
       contact_intro: '',
       accent_color: '#26356B',
+      portrait_media_id: null,
       social_links: defaultSocialLinks.map(l => l.url),
       contact_details: '',
       contact_notification_email: '',
@@ -104,6 +108,7 @@ export default function AdminSettingsPage() {
       if (settings.newsletter_heading) setValue('newsletter_heading', settings.newsletter_heading);
       if (settings.contact_intro) setValue('contact_intro', settings.contact_intro);
       if (settings.accent_color) setValue('accent_color', settings.accent_color);
+      if (settings.portrait_media_id) setValue('portrait_media_id', Number(settings.portrait_media_id));
       if (settings.social_links) {
         const urls = settings.social_links.map((s: unknown) =>
           typeof s === 'string' ? s : (s as { url?: string }).url || ''
@@ -224,6 +229,18 @@ export default function AdminSettingsPage() {
               placeholder="A short biography for the About section..."
             />
           </div>
+
+          <Controller
+            name="portrait_media_id"
+            control={control}
+            render={({ field }) => (
+              <MediaPickerField
+                label="Journalist Portrait"
+                value={typeof field.value === 'number' ? field.value : null}
+                onChange={field.onChange}
+              />
+            )}
+          />
         </section>
 
         {/* Social Links */}

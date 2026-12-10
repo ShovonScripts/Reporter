@@ -3,11 +3,15 @@ import Link from 'next/link';
 interface SiteFooterProps {
   journalistName?: string;
   footerText?: string;
+  showPhotography?: boolean;
+  showProfile?: boolean;
 }
 
 export default function SiteFooter({
   journalistName = 'Editorial Archive',
   footerText = 'Published independently.',
+  showPhotography = true,
+  showProfile = true,
 }: SiteFooterProps) {
   return (
     <footer className="border-t border-hairline bg-paper mt-auto">
@@ -29,6 +33,16 @@ export default function SiteFooter({
           <Link href="/#case-files" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
             Case files
           </Link>
+          {showPhotography && (
+            <Link href="/photography" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
+              Photography
+            </Link>
+          )}
+          {showProfile && (
+            <Link href="/profile" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
+              Profile
+            </Link>
+          )}
           <Link href="/contact" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
             Contact
           </Link>

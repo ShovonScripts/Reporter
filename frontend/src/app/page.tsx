@@ -47,6 +47,7 @@ export default async function HomePage() {
     profile?.newsletter_copy || 'Get new investigations and original writing delivered to your inbox.';
   const careerEntries = (profile?.career || []) as ProfileEntryItem[];
   const recognitionEntries = (profile?.recognition || []) as ProfileEntryItem[];
+  const portraitUrl = profile?.portrait_url || null;
 
   return (
     <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
@@ -55,34 +56,53 @@ export default async function HomePage() {
         positioningLine={positioningLine}
         headerTagline={headerTagline}
         activeNav="home"
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
       />
 
       <main className="flex-1">
         {/* Editorial Hero */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-12 md:pt-20 md:pb-16">
-          <div className="max-w-3xl">
-            <p className="text-sm font-medium text-accent mb-4">{headerTagline}</p>
-            <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-ink leading-[1.08]">
-              {journalistName}
-            </h1>
-            <p className="mt-5 text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
-              {positioningLine}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/archive"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-medium hover:bg-accent transition-colors"
-              >
-                <span>Explore archive</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-manila text-ink text-sm font-medium hover:bg-hairline transition-colors"
-              >
-                Get in touch
-              </Link>
+          <div className={portraitUrl ? 'grid gap-10 lg:grid-cols-12 lg:items-center' : 'max-w-3xl'}>
+            <div className={portraitUrl ? 'lg:col-span-7' : ''}>
+              <p className="text-sm font-medium text-accent mb-4">{headerTagline}</p>
+              <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-ink leading-[1.08]">
+                {journalistName}
+              </h1>
+              <p className="mt-5 text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
+                {positioningLine}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/archive"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-medium hover:bg-accent transition-colors"
+                >
+                  <span>Explore archive</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-manila text-ink text-sm font-medium hover:bg-hairline transition-colors"
+                >
+                  Get in touch
+                </Link>
+              </div>
             </div>
+
+            {portraitUrl && (
+              <div className="lg:col-span-5">
+                <figure className="max-w-[360px] mx-auto lg:ml-auto">
+                  <div className="aspect-square rounded-2xl overflow-hidden border border-hairline bg-manila shadow-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={portraitUrl}
+                      alt={journalistName}
+                      className="w-full h-full object-cover object-top transition-transform duration-500 hover:scale-[1.02]"
+                    />
+                  </div>
+                </figure>
+              </div>
+            )}
           </div>
         </section>
 
@@ -295,15 +315,23 @@ export default async function HomePage() {
           <div className="grid gap-8 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-7 rounded-2xl border border-hairline bg-white p-8 md:p-10 flex flex-col justify-between">
               <div className="space-y-6">
-                <div>
-                  <h2 className="font-serif text-2xl font-medium text-ink mb-3">
+                <div className="flex items-center gap-4">
+                  {portraitUrl && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={portraitUrl}
+                      alt={journalistName}
+                      className="w-14 h-14 rounded-full object-cover object-top border border-hairline flex-shrink-0"
+                    />
+                  )}
+                  <h2 className="font-serif text-2xl font-medium text-ink">
                     About
                   </h2>
-                  <p className="text-muted leading-relaxed max-w-xl">
-                    {bio ||
-                      'Independent archive and portfolio of published investigations, features, and public-interest reporting.'}
-                  </p>
                 </div>
+                <p className="text-muted leading-relaxed max-w-xl">
+                  {bio ||
+                    'Independent archive and portfolio of published investigations, features, and public-interest reporting.'}
+                </p>
 
                 {(careerEntries.length > 0 || recognitionEntries.length > 0) && (
                   <div className="grid gap-6 sm:grid-cols-2 pt-6 border-t border-hairline text-sm">
@@ -371,7 +399,12 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <SiteFooter journalistName={journalistName} footerText={footerText} />
+      <SiteFooter
+        journalistName={journalistName}
+        footerText={footerText}
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
     </div>
   );
 }

@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public routes
 Route::get('/profile', [ProfileController::class, 'show']);
+Route::get('/photographs', [App\Http\Controllers\Api\PhotographController::class, 'index']);
 
 Route::prefix('articles')->group(function () {
     Route::get('/', [ArticleController::class, 'index']);
@@ -78,6 +79,9 @@ Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
 
     Route::apiResource('profile-entries', ProfileEntryController::class);
     Route::post('profile-entries/reorder', [ProfileEntryController::class, 'reorder']);
+
+    Route::apiResource('photographs', App\Http\Controllers\Admin\PhotographController::class)->except(['show']);
+    Route::post('photographs/reorder', [App\Http\Controllers\Admin\PhotographController::class, 'reorder']);
 
     Route::apiResource('media', MediaController::class);
     Route::post('media/{id}/confirm-rights', [MediaController::class, 'confirmRights']);

@@ -62,7 +62,12 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
   return (
     <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
-      <SiteHeader journalistName={journalistName} activeNav="case-files" />
+      <SiteHeader
+        journalistName={journalistName}
+        activeNav="case-files"
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
 
       {/* Dark Obsidian Dossier Header */}
       <header className="bg-obsidian text-obsidian-ink py-14 md:py-20">
@@ -286,7 +291,12 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
         </div>
       </div>
 
-      <SiteFooter journalistName={journalistName} footerText={footerText} />
+      <SiteFooter
+        journalistName={journalistName}
+        footerText={footerText}
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
     </div>
   );
 }

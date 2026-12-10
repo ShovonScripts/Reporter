@@ -10,7 +10,11 @@ export default async function NotFound() {
 
   return (
     <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
-      <SiteHeader journalistName={journalistName} />
+      <SiteHeader
+        journalistName={journalistName}
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
 
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="max-w-lg w-full rounded-2xl border border-hairline bg-white p-8 md:p-10 text-center">
@@ -40,7 +44,12 @@ export default async function NotFound() {
         </div>
       </main>
 
-      <SiteFooter journalistName={journalistName} footerText={footerText} />
+      <SiteFooter
+        journalistName={journalistName}
+        footerText={footerText}
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
+  Camera,
   ExternalLink,
   FileText,
   FolderOpen,
@@ -28,6 +29,7 @@ const navigation = [
   { name: 'Articles', href: '/admin/articles', icon: FileText },
   { name: 'Case Files', href: '/admin/case-files', icon: FolderOpen },
   { name: 'Profile', href: '/admin/profile', icon: User },
+  { name: 'Photography', href: '/admin/photography', icon: Camera },
   { name: 'Media', href: '/admin/media', icon: ImageIcon },
   { name: 'Categories', href: '/admin/categories', icon: Tag },
   { name: 'Tags', href: '/admin/tags', icon: Tags },

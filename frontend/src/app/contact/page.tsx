@@ -30,7 +30,12 @@ export default async function ContactPage() {
 
   return (
     <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
-      <SiteHeader journalistName={journalistName} activeNav="contact" />
+      <SiteHeader
+        journalistName={journalistName}
+        activeNav="contact"
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
         <div className="mb-10">
@@ -80,7 +85,12 @@ export default async function ContactPage() {
         </div>
       </main>
 
-      <SiteFooter journalistName={journalistName} footerText={footerText} />
+      <SiteFooter
+        journalistName={journalistName}
+        footerText={footerText}
+        showPhotography={profile?.show_photography ?? true}
+        showProfile={profile?.show_profile_page ?? true}
+      />
     </div>
   );
 }

@@ -108,6 +108,10 @@ export interface Profile {
   newsletter_copy: string;
   contact_intro?: string;
   accent_color?: string;
+  portrait_url?: string | null;
+  show_photography?: boolean;
+  show_achievements?: boolean;
+  show_profile_page?: boolean;
   social_links: unknown[];
   contact_details: Record<string, unknown>;
   career: unknown[];
@@ -138,6 +142,26 @@ async function apiFetch<T>(path: string): Promise<T | null> {
   } catch {
     return null;
   }
+}
+
+export interface PhotographItem {
+  id: number;
+  title: string;
+  caption: string | null;
+  location: string | null;
+  taken_at: string | null;
+  image: {
+    url: string;
+    width: number | null;
+    height: number | null;
+    alt_text: string;
+    credit: string | null;
+  };
+}
+
+export async function getPhotographs(): Promise<{ enabled: boolean; data: PhotographItem[] }> {
+  const response = await apiFetch<{ enabled: boolean; data: PhotographItem[] }>('/photographs');
+  return response ?? { enabled: true, data: [] };
 }
 
 export async function getArticles(

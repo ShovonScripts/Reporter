@@ -27,9 +27,12 @@ const kindLabels: Record<Kind, string> = {
 };
 
 export default function AdminProfilePage() {
-  const { confirmAction } = useAdminFeedback();
+  const { notify, confirmAction } = useAdminFeedback();
   const [entries, setEntries] = useState<ProfileEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showProfilePage, setShowProfilePage] = useState(true);
+  const [showAchievements, setShowAchievements] = useState(true);
+  const [togglingKey, setTogglingKey] = useState<'show_profile_page' | 'show_achievements' | null>(null);
   const [activeKind, setActiveKind] = useState<Kind>('career');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<ProfileEntry | null>(null);
@@ -61,6 +64,52 @@ export default function AdminProfilePage() {
   useEffect(() => {
     loadEntries();
   }, [loadEntries]);
+
+  useEffect(() => {
+    let active = true;
+    api
+      .adminGetSettings()
+      .then((res) => {
+        if (!active) return;
+        const data = res.data || {};
+        setShowProfilePage(data.show_profile_page === undefined ? true : Boolean(data.show_profile_page));
+        setShowAchievements(data.show_achievements === undefined ? true : Boolean(data.show_achievements));
+      })
+      .catch(() => {
+        // Keep defaults if settings fetch fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleVisibility = async (key: 'show_profile_page' | 'show_achievements') => {
+    const current = key === 'show_profile_page' ? showProfilePage : showAchievements;
+    const nextValue = !current;
+    setTogglingKey(key);
+    try {
+      await api.adminUpdateSettings({ [key]: nextValue });
+      if (key === 'show_profile_page') {
+        setShowProfilePage(nextValue);
+        notify(
+          nextValue ? 'Public Profile page is now visible.' : 'Public Profile page is now hidden.',
+          'success'
+        );
+      } else {
+        setShowAchievements(nextValue);
+        notify(
+          nextValue
+            ? 'Achievements & Recognition are now visible on the website.'
+            : 'Achievements & Recognition are now hidden on the website.',
+          'success'
+        );
+      }
+    } catch (err) {
+      notify(getApiErrorMessage(err, 'Failed to update visibility setting.'), 'error');
+    } finally {
+      setTogglingKey(null);
+    }
+  };
 
   const openCreate = () => {
     setEditing(null);
@@ -189,6 +238,69 @@ export default function AdminProfilePage() {
         <button onClick={openCreate} className="btn btn-primary">
           + Add Entry
         </button>
+      </div>
+
+      {/* Visibility Controls */}
+      <div className="card p-4 sm:p-5 grid gap-4 md:grid-cols-2">
+        <div className="flex items-center justify-between gap-4">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-ink">Show Profile Page on Website</span>
+              <span className={`status-pill ${showProfilePage ? 'status-success' : 'status-neutral'}`}>
+                {showProfilePage ? 'On' : 'Off'}
+              </span>
+            </div>
+            <p className="text-xs text-muted">
+              Controls navigation link and public /profile page.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showProfilePage}
+            disabled={togglingKey === 'show_profile_page'}
+            onClick={() => handleToggleVisibility('show_profile_page')}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50 ${
+              showProfilePage ? 'bg-accent' : 'bg-hairline'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
+                showProfilePage ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 md:border-l md:border-hairline md:pl-5">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-ink">Show Achievements / Recognition</span>
+              <span className={`status-pill ${showAchievements ? 'status-success' : 'status-neutral'}`}>
+                {showAchievements ? 'On' : 'Off'}
+              </span>
+            </div>
+            <p className="text-xs text-muted">
+              Shows or hides Recognition entries on Profile &amp; Homepage.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showAchievements}
+            disabled={togglingKey === 'show_achievements'}
+            onClick={() => handleToggleVisibility('show_achievements')}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-50 ${
+              showAchievements ? 'bg-accent' : 'bg-hairline'
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow transition duration-200 ease-in-out ${
+                showAchievements ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Kind tabs */}

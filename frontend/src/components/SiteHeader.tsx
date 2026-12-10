@@ -10,13 +10,17 @@ interface SiteHeaderProps {
   journalistName?: string;
   positioningLine?: string;
   headerTagline?: string;
-  activeNav?: 'home' | 'archive' | 'case-files' | 'contact';
+  activeNav?: 'home' | 'archive' | 'case-files' | 'photography' | 'profile' | 'contact';
+  showPhotography?: boolean;
+  showProfile?: boolean;
   compact?: boolean;
 }
 
 export default function SiteHeader({
   journalistName = 'Editorial Archive',
   activeNav = 'home',
+  showPhotography = true,
+  showProfile = true,
 }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -58,6 +62,16 @@ export default function SiteHeader({
             <Link href="/#case-files" className={navLinkClass(activeNav === 'case-files')}>
               Case files
             </Link>
+            {showPhotography && (
+              <Link href="/photography" className={navLinkClass(activeNav === 'photography')}>
+                Photography
+              </Link>
+            )}
+            {showProfile && (
+              <Link href="/profile" className={navLinkClass(activeNav === 'profile')}>
+                Profile
+              </Link>
+            )}
             <Link href="/contact" className={navLinkClass(activeNav === 'contact')}>
               Contact
             </Link>
@@ -119,6 +133,24 @@ export default function SiteHeader({
             >
               Case files
             </Link>
+            {showPhotography && (
+              <Link
+                href="/photography"
+                onClick={() => setMobileOpen(false)}
+                className="block px-3 py-2.5 rounded-xl text-sm font-medium text-ink hover:bg-manila"
+              >
+                Photography
+              </Link>
+            )}
+            {showProfile && (
+              <Link
+                href="/profile"
+                onClick={() => setMobileOpen(false)}
+                className="block px-3 py-2.5 rounded-xl text-sm font-medium text-ink hover:bg-manila"
+              >
+                Profile
+              </Link>
+            )}
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}

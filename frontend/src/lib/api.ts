@@ -271,6 +271,27 @@ class ApiClient {
     return this.client.post('/admin/profile-entries/reorder', { kind, entry_ids: entryIds });
   }
 
+  // Photographs
+  async adminGetPhotographs() {
+    return this.client.get('/admin/photographs');
+  }
+
+  async adminCreatePhotograph(data: unknown) {
+    return this.client.post('/admin/photographs', data);
+  }
+
+  async adminUpdatePhotograph(id: number, data: unknown) {
+    return this.client.put(`/admin/photographs/${id}`, data);
+  }
+
+  async adminDeletePhotograph(id: number) {
+    return this.client.delete(`/admin/photographs/${id}`);
+  }
+
+  async adminReorderPhotographs(ids: number[]) {
+    return this.client.post('/admin/photographs/reorder', { ids });
+  }
+
   // Media
   async adminGetMedia(params?: Record<string, unknown>) {
     return this.client.get('/admin/media', { params });

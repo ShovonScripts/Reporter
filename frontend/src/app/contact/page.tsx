@@ -38,7 +38,7 @@ export default async function ContactPage() {
       />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
-        <div className="mb-10">
+        <div className="mb-10 animate-editorial-enter">
           <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-ink">
             Contact
           </h1>
@@ -48,14 +48,14 @@ export default async function ContactPage() {
         </div>
 
         <div className="grid gap-8 md:grid-cols-[1fr_300px]">
-          <section className="rounded-2xl border border-hairline bg-white p-6 md:p-8">
+          <section className="rounded-2xl border border-hairline bg-white p-6 md:p-8 animate-editorial-enter animate-stagger-1">
             <h2 className="font-serif text-2xl font-medium text-ink mb-6">
               Send a message
             </h2>
             <ContactForm />
           </section>
 
-          <aside className="rounded-2xl bg-manila p-6 md:p-7 self-start text-sm space-y-5">
+          <aside className="rounded-2xl bg-manila p-6 md:p-7 self-start text-sm space-y-5 animate-editorial-enter animate-stagger-2">
             <h2 className="font-serif text-xl font-medium text-ink">
               Direct channels
             </h2>

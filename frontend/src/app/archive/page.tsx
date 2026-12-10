@@ -111,7 +111,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
-        <div className="mb-10">
+        <div className="mb-10 animate-editorial-enter">
           <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-ink">
             Archive
           </h1>
@@ -123,7 +123,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
         {/* Soft-stone Filter Bar */}
         <form
           method="get"
-          className="rounded-2xl bg-manila p-4 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] text-sm"
+          className="rounded-2xl bg-manila p-4 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] text-sm animate-editorial-enter animate-stagger-1"
         >
           <input
             type="search"

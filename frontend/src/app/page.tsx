@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import NewsletterForm from '@/components/NewsletterForm';
+import Reveal from '@/components/Reveal';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import {
@@ -64,7 +65,7 @@ export default async function HomePage() {
         {/* Editorial Hero */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-12 md:pt-20 md:pb-16">
           <div className={portraitUrl ? 'grid gap-10 lg:grid-cols-12 lg:items-center' : 'max-w-3xl'}>
-            <div className={portraitUrl ? 'lg:col-span-7' : ''}>
+            <div className={`${portraitUrl ? 'lg:col-span-7 ' : ''}animate-editorial-enter`}>
               <p className="text-sm font-medium text-accent mb-4">{headerTagline}</p>
               <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-ink leading-[1.08]">
                 {journalistName}
@@ -75,14 +76,14 @@ export default async function HomePage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/archive"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-medium hover:bg-accent transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-medium hover:bg-accent transition-colors press-feedback"
                 >
                   <span>Explore archive</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-manila text-ink text-sm font-medium hover:bg-hairline transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-manila text-ink text-sm font-medium hover:bg-hairline transition-colors press-feedback"
                 >
                   Get in touch
                 </Link>
@@ -90,7 +91,7 @@ export default async function HomePage() {
             </div>
 
             {portraitUrl && (
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 animate-editorial-enter animate-stagger-1">
                 <figure className="max-w-[360px] mx-auto lg:ml-auto">
                   <div className="aspect-square rounded-2xl overflow-hidden border border-hairline bg-manila shadow-lg">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -255,7 +256,7 @@ export default async function HomePage() {
 
         {/* Dark Obsidian Case Files Band */}
         <section id="case-files" className="bg-obsidian text-obsidian-ink py-16 md:py-20">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <Reveal className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div>
                 <h2 className="font-serif text-3xl md:text-4xl font-medium text-obsidian-ink">
@@ -283,11 +284,12 @@ export default async function HomePage() {
                 ))}
               </div>
             )}
-          </div>
+          </Reveal>
         </section>
 
         {/* Latest Index */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+          <Reveal>
           <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-hairline">
             <h2 className="font-serif text-2xl font-medium text-ink">Latest index</h2>
             <Link
@@ -308,10 +310,12 @@ export default async function HomePage() {
               ))}
             </div>
           )}
+          </Reveal>
         </section>
 
         {/* About & Newsletter */}
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+          <Reveal>
           <div className="grid gap-8 lg:grid-cols-12 items-stretch">
             <div className="lg:col-span-7 rounded-2xl border border-hairline bg-white p-8 md:p-10 flex flex-col justify-between">
               <div className="space-y-6">
@@ -396,6 +400,7 @@ export default async function HomePage() {
               <NewsletterForm />
             </div>
           </div>
+          </Reveal>
         </section>
       </main>
 

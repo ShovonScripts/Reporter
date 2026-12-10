@@ -50,7 +50,7 @@ export default async function PhotographyPage() {
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
-        <div className="mb-10">
+        <div className="mb-10 animate-editorial-enter">
           <p className="text-xs font-semibold uppercase tracking-wider text-accent mb-2">
             Visual Dispatches
           </p>

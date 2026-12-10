@@ -63,7 +63,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
       <article className="flex-1">
         <header className="border-b border-hairline">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-12">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-12 animate-editorial-enter">
             <Link
               href="/archive"
               className="text-sm text-muted hover:text-ink inline-flex items-center gap-1.5 mb-6"

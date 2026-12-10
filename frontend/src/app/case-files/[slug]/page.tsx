@@ -17,6 +17,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import ReadingProgressBar from '@/components/ReadingProgressBar';
+import Reveal from '@/components/Reveal';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import {
@@ -98,7 +99,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
       {/* Dark Obsidian Dossier Header */}
       <header className="bg-obsidian text-obsidian-ink py-14 md:py-20 border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 animate-editorial-enter">
           <Link
             href="/archive?type=case-files"
             className="text-sm text-obsidian-ink/70 hover:text-obsidian-ink inline-flex items-center gap-1.5 mb-7 transition-colors"
@@ -519,6 +520,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
         {/* Related Case Files */}
         {relatedCaseFiles.length > 0 && (
+          <Reveal>
           <section className="mt-20 pt-12 border-t border-hairline">
             <div className="flex items-baseline justify-between mb-6">
               <h2 className="font-serif text-2xl font-medium text-ink">
@@ -564,6 +566,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
               ))}
             </div>
           </section>
+          </Reveal>
         )}
       </div>
 

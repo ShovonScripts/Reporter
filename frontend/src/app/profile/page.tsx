@@ -10,6 +10,7 @@ import {
   Mail,
   MapPin,
 } from 'lucide-react';
+import Reveal from '@/components/Reveal';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import { formatPeriod, getProfile } from '@/lib/server-api';
@@ -91,7 +92,7 @@ export default async function ProfilePage() {
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-14">
         {/* Hero / Biography */}
-        <section className="rounded-3xl border border-hairline bg-white p-6 sm:p-10">
+        <section className="rounded-3xl border border-hairline bg-white p-6 sm:p-10 animate-editorial-enter">
           <div className={portraitUrl ? 'grid gap-8 md:grid-cols-12 md:items-center' : ''}>
             {portraitUrl && (
               <div className="md:col-span-4">
@@ -148,6 +149,7 @@ export default async function ProfilePage() {
 
         {/* Experience */}
         {careerEntries.length > 0 && (
+          <Reveal>
           <section className="space-y-5">
             <div className="flex items-center gap-2.5 pb-3 border-b border-hairline">
               <Briefcase className="w-5 h-5 text-accent" />
@@ -180,10 +182,12 @@ export default async function ProfilePage() {
               })}
             </div>
           </section>
+          </Reveal>
         )}
 
         {/* Achievements & Recognition */}
         {showAchievements && recognitionEntries.length > 0 && (
+          <Reveal>
           <section className="space-y-5">
             <div className="flex items-center gap-2.5 pb-3 border-b border-hairline">
               <Award className="w-5 h-5 text-accent" />
@@ -218,10 +222,12 @@ export default async function ProfilePage() {
               })}
             </div>
           </section>
+          </Reveal>
         )}
 
         {/* Education */}
         {educationEntries.length > 0 && (
+          <Reveal>
           <section className="space-y-5">
             <div className="flex items-center gap-2.5 pb-3 border-b border-hairline">
               <GraduationCap className="w-5 h-5 text-accent" />
@@ -254,6 +260,7 @@ export default async function ProfilePage() {
               })}
             </div>
           </section>
+          </Reveal>
         )}
 
         {/* Connect / Social */}

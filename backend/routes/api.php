@@ -98,6 +98,9 @@ Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
     Route::post('newsletter-issues/{id}/test-send', [NewsletterIssueController::class, 'testSend']);
     Route::get('settings', [SettingController::class, 'index']);
     Route::put('settings', [SettingController::class, 'update']);
+    Route::get('seo/audit', [App\Http\Controllers\Admin\SeoController::class, 'audit']);
+    Route::patch('seo/items/{type}/{id}', [App\Http\Controllers\Admin\SeoController::class, 'updateItem']);
+    Route::post('seo/auto-fill', [App\Http\Controllers\Admin\SeoController::class, 'autoFill']);
     Route::get('analytics/summary', [App\Http\Controllers\Admin\AnalyticsController::class, 'summary']);
     Route::get('analytics/articles', [App\Http\Controllers\Admin\AnalyticsController::class, 'articles']);
 

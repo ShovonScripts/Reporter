@@ -29,27 +29,58 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
-  const siteName = profile?.site_name || profile?.journalist_name || 'Editorial Archive';
+  const siteName =
+    profile?.seo_site_title ||
+    profile?.site_name ||
+    profile?.journalist_name ||
+    'Editorial Archive';
+  const titleTemplate =
+    profile?.seo_title_template && profile.seo_title_template.includes('%s')
+      ? profile.seo_title_template
+      : `%s | ${siteName}`;
   const description =
+    profile?.seo_default_description ||
     profile?.site_description ||
     profile?.positioning_line ||
     'Independent journalism archive and publishing platform.';
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl = (
+    profile?.seo_canonical_url ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    'http://localhost:3000'
+  ).replace(/\/+$/, '');
+  const keywords = (profile?.seo_keywords || '')
+    .split(',')
+    .map((k) => k.trim())
+    .filter(Boolean);
+  const ogImage = profile?.seo_og_image_url || profile?.portrait_url || undefined;
+  const twitterHandle = profile?.seo_twitter_handle?.trim() || undefined;
+  const allowIndex = profile?.seo_robots_index !== false;
+  const allowFollow = profile?.seo_robots_follow !== false;
+
+  const verification: Metadata['verification'] = {};
+  if (profile?.seo_google_verification) {
+    verification.google = profile.seo_google_verification;
+  }
+  if (profile?.seo_bing_verification) {
+    verification.other = { 'msvalidate.01': profile.seo_bing_verification };
+  }
 
   return {
     metadataBase: new URL(siteUrl),
     title: {
       default: siteName,
-      template: `%s | ${siteName}`,
+      template: titleTemplate,
     },
     description,
+    ...(keywords.length > 0 ? { keywords } : {}),
     authors: [{ name: profile?.journalist_name || siteName }],
     creator: profile?.journalist_name || siteName,
     publisher: siteName,
     robots: {
-      index: true,
-      follow: true,
+      index: allowIndex,
+      follow: allowFollow,
     },
+    ...(Object.keys(verification).length > 0 ? { verification } : {}),
     openGraph: {
       type: 'website',
       locale: 'en_US',
@@ -57,11 +88,14 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName,
       title: siteName,
       description,
+      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: siteName,
       description,
+      ...(twitterHandle ? { creator: twitterHandle, site: twitterHandle } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
   };
 }
@@ -87,6 +121,38 @@ export default async function RootLayout({
       ? profile.accent_color
       : undefined;
 
+  const siteUrl = (
+    profile?.seo_canonical_url ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    'http://localhost:3000'
+  ).replace(/\/+$/, '');
+  const schemaType = profile?.seo_schema_type || 'Person';
+  const sameAs = Array.isArray(profile?.social_links)
+    ? profile.social_links
+        .map((item) => {
+          if (typeof item === 'string') return item;
+          if (item && typeof item === 'object' && 'url' in item) {
+            return String((item as { url?: unknown }).url || '');
+          }
+          return '';
+        })
+        .filter((u) => u.startsWith('http'))
+    : [];
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': schemaType,
+    name: profile?.journalist_name || profile?.site_name || 'Editorial Archive',
+    url: siteUrl,
+    description:
+      profile?.seo_default_description ||
+      profile?.site_description ||
+      profile?.positioning_line ||
+      undefined,
+    image: profile?.seo_og_image_url || profile?.portrait_url || undefined,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+
   return (
     <html
       lang="en"
@@ -96,6 +162,10 @@ export default async function RootLayout({
     >
       <head>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </head>
       <body className="min-h-screen bg-paper text-ink font-sans antialiased">
         <Script id="theme-init" strategy="beforeInteractive">

@@ -444,6 +444,34 @@ class ApiClient {
   async adminGetAnalyticsArticles(params?: Record<string, unknown>) {
     return this.client.get('/admin/analytics/articles', { params });
   }
+
+  // SEO Manager
+  async adminGetSeoAudit(params?: {
+    type?: string;
+    filter?: string;
+    q?: string;
+    page?: number;
+    per_page?: number;
+  }) {
+    return this.client.get('/admin/seo/audit', { params });
+  }
+
+  async adminUpdateSeoItem(
+    type: 'article' | 'case_file',
+    id: number,
+    data: {
+      seo_title?: string | null;
+      seo_description?: string | null;
+      canonical_url?: string | null;
+      og_media_id?: number | null;
+    }
+  ) {
+    return this.client.patch(`/admin/seo/items/${type}/${id}`, data);
+  }
+
+  async adminAutoFillSeo() {
+    return this.client.post('/admin/seo/auto-fill');
+  }
 }
 
 export const api = new ApiClient();

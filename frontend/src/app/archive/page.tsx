@@ -225,25 +225,41 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
                       )}
                     </div>
 
-                    <div className="md:col-span-7">
-                      <div className="flex flex-wrap items-center gap-2 mb-1.5 text-xs">
-                        <span className={article.type === 'external' ? 'text-muted' : 'text-accent font-medium'}>
-                          {article.type === 'external' ? 'External' : 'Original'}
-                        </span>
-                        {article.categories.slice(0, 2).map((cat) => (
-                          <span key={cat.id} className="text-muted">
-                            · {cat.name}
-                          </span>
-                        ))}
-                      </div>
-                      <h3 className="font-serif text-xl md:text-2xl font-medium text-ink">
-                        <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
-                          {article.title}
+                    <div className="md:col-span-7 flex items-start gap-4">
+                      {article.show_image && article.featured_image && (
+                        <Link
+                          href={`/archive/${article.slug}`}
+                          className="hidden sm:block w-28 h-20 rounded-xl overflow-hidden border border-hairline flex-shrink-0 bg-manila mt-1"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={article.featured_image.url}
+                            alt={article.featured_image.alt_text || article.title}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
                         </Link>
-                      </h3>
-                      {article.summary && (
-                        <p className="text-muted text-sm mt-1.5 line-clamp-2">{article.summary}</p>
                       )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 mb-1.5 text-xs">
+                          <span className={article.type === 'external' ? 'text-muted' : 'text-accent font-medium'}>
+                            {article.type === 'external' ? 'External' : 'Original'}
+                          </span>
+                          {article.categories.slice(0, 2).map((cat) => (
+                            <span key={cat.id} className="text-muted">
+                              · {cat.name}
+                            </span>
+                          ))}
+                        </div>
+                        <h3 className="font-serif text-xl md:text-2xl font-medium text-ink">
+                          <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
+                            {article.title}
+                          </Link>
+                        </h3>
+                        {article.summary && (
+                          <p className="text-muted text-sm mt-1.5 line-clamp-3">{article.summary}</p>
+                        )}
+                      </div>
                     </div>
 
                     <div className="md:col-span-2 md:text-right text-sm flex md:flex-col items-start md:items-end gap-3 md:gap-1">

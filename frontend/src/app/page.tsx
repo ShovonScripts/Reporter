@@ -108,6 +108,19 @@ export default async function HomePage() {
               {/* Lead Story Card */}
               <article className="lg:col-span-7 rounded-2xl bg-manila p-8 md:p-10 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-0.5">
                 <div>
+                  {leadArticle.show_image && leadArticle.featured_image && (
+                    <Link
+                      href={`/archive/${leadArticle.slug}`}
+                      className="block mb-6 overflow-hidden rounded-xl border border-hairline aspect-[16/9] bg-paper"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={leadArticle.featured_image.url}
+                        alt={leadArticle.featured_image.alt_text || leadArticle.title}
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+                      />
+                    </Link>
+                  )}
                   <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-muted mb-5">
                     <span className="px-3 py-1 rounded-full bg-white text-ink border border-hairline">
                       {leadArticle.type === 'external' ? 'External dispatch' : 'Original long read'}
@@ -178,8 +191,8 @@ export default async function HomePage() {
                   </div>
                 ) : (
                   selectedArticles.map((article) => (
-                    <article key={article.id} className="editorial-card p-6 flex-1 flex flex-col justify-between">
-                      <div>
+                    <article key={article.id} className="editorial-card p-5 flex items-start justify-between gap-4 flex-1">
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-muted mb-2">
                           <span className="font-medium text-accent">
                             {article.type === 'external' ? 'External' : 'Original'}
@@ -195,9 +208,23 @@ export default async function HomePage() {
                           </Link>
                         </h4>
                         {article.summary && (
-                          <p className="text-sm text-muted line-clamp-2">{article.summary}</p>
+                          <p className="text-sm text-muted line-clamp-3">{article.summary}</p>
                         )}
                       </div>
+                      {article.show_image && article.featured_image && (
+                        <Link
+                          href={`/archive/${article.slug}`}
+                          className="w-24 h-24 rounded-xl overflow-hidden border border-hairline flex-shrink-0 bg-manila"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={article.featured_image.url}
+                            alt={article.featured_image.alt_text || article.title}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </Link>
+                      )}
                     </article>
                   ))
                 )}
@@ -362,13 +389,29 @@ function LatestRow({ article }: { article: ArticleSummary }) {
         <span>{article.type === 'external' ? 'External' : 'Original'}</span>
       </div>
 
-      <div className="md:col-span-7">
-        <h3 className="font-serif text-xl font-medium leading-snug text-ink mb-1">
-          <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
-            {article.title}
+      <div className="md:col-span-7 flex items-start gap-4">
+        {article.show_image && article.featured_image && (
+          <Link
+            href={`/archive/${article.slug}`}
+            className="hidden sm:block w-24 h-16 rounded-lg overflow-hidden border border-hairline flex-shrink-0 bg-manila mt-1"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={article.featured_image.url}
+              alt={article.featured_image.alt_text || article.title}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
           </Link>
-        </h3>
-        {article.summary && <p className="text-sm text-muted line-clamp-2">{article.summary}</p>}
+        )}
+        <div className="min-w-0 flex-1">
+          <h3 className="font-serif text-xl font-medium leading-snug text-ink mb-1">
+            <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
+              {article.title}
+            </Link>
+          </h3>
+          {article.summary && <p className="text-sm text-muted line-clamp-3">{article.summary}</p>}
+        </div>
       </div>
 
       <div className="md:col-span-2 md:text-right text-sm flex md:flex-col items-start md:items-end gap-3 md:gap-1">

@@ -165,7 +165,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
                       href={article.original_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-ink text-paper hover:bg-accent transition-colors"
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#B91C1C] text-white hover:bg-[#991B1B] hover:-translate-y-0.5 shadow-sm hover:shadow-md transition-all"
                     >
                       <span>Read at original publication</span>
                       <ArrowUpRight className="w-4 h-4" />

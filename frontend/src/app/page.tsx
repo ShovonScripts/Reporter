@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import NewsletterForm from '@/components/NewsletterForm';
+import SiteFooter from '@/components/SiteFooter';
+import SiteHeader from '@/components/SiteHeader';
 import {
   ArticleSummary,
   CaseFileSummary,
@@ -47,36 +49,11 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-paper text-ink font-serif flex flex-col">
-      {/* Double-rule Broadsheet Masthead */}
-      <header className="border-b-2 border-ink bg-paper">
-        <div className="border-b border-hairline">
-          <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
-            <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
-              Independent Archive &amp; Dispatches
-            </span>
-            <nav aria-label="Primary" className="flex items-center gap-6 font-sans text-sm font-medium">
-              <Link href="/archive" className="min-h-[44px] inline-flex items-center text-ink hover:text-accent">
-                Archive
-              </Link>
-              <a href="#case-files" className="min-h-[44px] inline-flex items-center text-ink hover:text-accent">
-                Case Files
-              </a>
-              <Link href="/contact" className="min-h-[44px] inline-flex items-center text-ink hover:text-accent">
-                Contact
-              </Link>
-            </nav>
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto px-4 py-8 md:py-10 text-center">
-          <h1 className="font-serif text-4xl md:text-6xl font-bold tracking-tight text-ink">
-            {journalistName}
-          </h1>
-          <p className="mt-3 font-sans text-base md:text-lg text-muted max-w-2xl mx-auto">
-            {positioningLine}
-          </p>
-        </div>
-      </header>
+      <SiteHeader
+        journalistName={journalistName}
+        positioningLine={positioningLine}
+        activeNav="home"
+      />
 
       <main className="flex-1">
         {/* Selected Work: Lead Story + Selected Column */}
@@ -308,19 +285,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t-2 border-ink bg-paper">
-        <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-sm text-muted">
-          <p>© {new Date().getFullYear()} {journalistName}. Published independently.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/archive" className="text-muted hover:text-ink">
-              Archive
-            </Link>
-            <Link href="/contact" className="text-muted hover:text-ink">
-              Contact
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter journalistName={journalistName} />
     </div>
   );
 }

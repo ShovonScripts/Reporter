@@ -6,26 +6,33 @@ interface SiteFooterProps {
 }
 
 export default function SiteFooter({
-  journalistName = 'ProDo Reporter',
+  journalistName = 'Editorial Archive',
   footerText = 'Published independently.',
 }: SiteFooterProps) {
   return (
-    <footer className="border-t-2 border-ink bg-paper">
-      <div className="max-w-6xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-sm text-muted">
-        <p>
-          © {new Date().getFullYear()} {journalistName}. {footerText}
-        </p>
-        <div className="flex items-center gap-6">
-          <Link href="/" className="text-muted hover:text-ink min-h-[44px] inline-flex items-center">
+    <footer className="border-t border-hairline bg-paper mt-auto">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 font-sans text-sm text-muted">
+        <div>
+          <p className="font-serif text-lg font-medium text-ink">{journalistName}</p>
+          <p className="mt-1">
+            © {new Date().getFullYear()} · {footerText}
+          </p>
+        </div>
+
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-6">
+          <Link href="/" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
             Home
           </Link>
-          <Link href="/archive" className="text-muted hover:text-ink min-h-[44px] inline-flex items-center">
+          <Link href="/archive" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
             Archive
           </Link>
-          <Link href="/contact" className="text-muted hover:text-ink min-h-[44px] inline-flex items-center">
+          <Link href="/#case-files" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
+            Case files
+          </Link>
+          <Link href="/contact" className="hover:text-ink transition-colors min-h-[40px] inline-flex items-center">
             Contact
           </Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

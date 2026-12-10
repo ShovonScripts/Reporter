@@ -1,30 +1,29 @@
 @import "tailwindcss";
 
-/* ProDo Reporter Design System */
+/* Atmospheric Editorial Design System */
 @theme {
-  /* Colors from Design Direction */
-  --color-paper: #F6F2EA;
-  --color-manila: #EBE3D1;
-  --color-ink: #16130F;
-  --color-muted: #5C554B;
-  --color-hairline: #D9D2C5;
-  --color-accent: #26356B;
+  --color-paper: #FAF9F6;
+  --color-manila: #F1EFEA;
+  --color-ink: #0E0E0E;
+  --color-muted: #62605C;
+  --color-hairline: #E5E2DC;
+  --color-accent: #1D3557;
 
-  /* Semantic color mappings */
+  /* Semantic mappings */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
   --color-muted-foreground: var(--color-muted);
   --color-border: var(--color-hairline);
   --color-primary: var(--color-accent);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: #FFFFFF;
 
-  /* Typography from Design Direction */
-  --font-serif: "Source Serif 4", Georgia, serif;
-  --font-sans: "Public Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  /* Typography */
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, monospace;
 
-  /* Spacing scale */
-  --spacing-article: 680px; /* Article text column width */
+  /* Layout */
+  --spacing-article: 68ch;
   --spacing-reading-progress: 3px;
 }
 
@@ -32,70 +31,55 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-serif);
-    font-size: 1.3125rem; /* ~21px */
-    line-height: 1.6;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  @media (max-width: 768px) {
-    body {
-      font-size: 1.1875rem; /* ~19px */
-    }
-  }
-
-  /* Headings use sans-serif */
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-ink);
+    font-family: var(--font-serif);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: inherit;
   }
 
-  /* Links */
   a {
-    color: var(--color-accent);
+    color: inherit;
     text-decoration: none;
-    transition: color 0.15s ease;
+    transition: color 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  a:hover {
-    color: var(--color-accent);
-    text-decoration: underline;
-  }
-
-  /* Focus states */
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
 
-  /* Selection */
   ::selection {
     background-color: var(--color-accent);
-    color: white;
+    color: #FFFFFF;
   }
 
-  /* Horizontal rules */
   hr {
     border: 0;
     border-top: 1px solid var(--color-hairline);
     margin: 2rem 0;
   }
 
-  /* Code/mono */
   code, kbd, samp, pre {
     font-family: var(--font-mono);
-    font-size: 0.9em;
+    font-size: 0.875em;
   }
 
-  /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -109,202 +93,163 @@
 }
 
 @layer components {
-  /* Article text column */
   .article-column {
     max-width: var(--spacing-article);
     margin-left: auto;
     margin-right: auto;
   }
 
-  /* Reading progress bar */
-  .reading-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: var(--spacing-reading-progress);
-    background: var(--color-accent);
-    z-index: 100;
-    transform-origin: left;
+  .editorial-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-hairline);
+    border-radius: 1rem;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.24s ease;
   }
 
-  /* Masthead double rule */
-  .masthead {
-    border-bottom: 3px double var(--color-ink);
-    padding-bottom: 1rem;
-    margin-bottom: 2rem;
+  .editorial-card:hover {
+    transform: translateY(-2px);
+    border-color: #D2CEC5;
+    box-shadow: 0 16px 40px -16px rgba(14, 14, 14, 0.09);
   }
 
-  /* Hairline divider */
-  .hairline {
-    border-top: 1px solid var(--color-hairline);
-  }
-
-  /* Double rule */
-  .double-rule {
-    border-top: 3px double var(--color-ink);
-  }
-
-  /* Button styles */
+  /* Modern Studio & Editorial Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
+    padding: 0.625rem 1.25rem;
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: 0.875rem;
-    border-radius: 0;
+    border-radius: 0.625rem;
     border: 1px solid transparent;
-    transition: all 0.15s ease;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
   }
 
   .btn-primary {
     background-color: var(--color-ink);
-    color: white;
+    color: #FFFFFF;
     border-color: var(--color-ink);
   }
 
   .btn-primary:hover {
-    background-color: var(--color-muted);
-    border-color: var(--color-muted);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
   }
 
   .btn-secondary {
-    background-color: transparent;
+    background-color: #FFFFFF;
     color: var(--color-ink);
     border-color: var(--color-hairline);
   }
 
   .btn-secondary:hover {
     background-color: var(--color-manila);
-    border-color: var(--color-ink);
+    border-color: #CFCBC2;
   }
 
   .btn-accent {
     background-color: var(--color-accent);
-    color: white;
+    color: #FFFFFF;
     border-color: var(--color-accent);
   }
 
   .btn-accent:hover {
-    background-color: #1e2a55;
-    border-color: #1e2a55;
+    opacity: 0.92;
   }
 
-  /* Input styles */
+  /* Smooth Inputs */
   .input {
     width: 100%;
-    padding: 0.75rem 1rem;
+    padding: 0.6875rem 0.9375rem;
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: 0.9375rem;
     color: var(--color-ink);
-    background-color: white;
+    background-color: #FFFFFF;
     border: 1px solid var(--color-hairline);
-    border-radius: 0;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    border-radius: 0.625rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .input:focus {
     outline: none;
     border-color: var(--color-ink);
-    box-shadow: 0 0 0 1px var(--color-ink);
+    box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.12);
   }
 
   .input::placeholder {
-    color: var(--color-muted);
+    color: #9A968E;
   }
 
-  /* Label */
   .label {
     display: block;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--color-ink);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
   }
 
-  /* Card */
   .card {
     border: 1px solid var(--color-hairline);
+    border-radius: 1rem;
     padding: 1.5rem;
-    background-color: white;
-    transition: border-color 0.15s ease;
+    background-color: #FFFFFF;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .card:hover {
-    border-color: var(--color-muted);
+    border-color: #D2CEC5;
   }
 
-  .card-manila {
-    background-color: var(--color-manila);
-  }
-
-  /* Badge */
   .badge {
     display: inline-flex;
     align-items: center;
     padding: 0.25rem 0.75rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    border-radius: 9999px;
     border: 1px solid var(--color-hairline);
-    border-radius: 0;
-  }
-
-  .badge-external {
-    background-color: transparent;
-    color: var(--color-muted);
-  }
-
-  .badge-internal {
-    background-color: var(--color-accent);
-    color: white;
-    border-color: var(--color-accent);
-  }
-
-  .badge-casefile-complete {
-    background-color: transparent;
-    color: var(--color-muted);
-  }
-
-  .badge-casefile-ongoing {
-    background-color: var(--color-accent);
-    color: white;
-    border-color: var(--color-accent);
   }
 
   /* Editorial Long-Read Prose */
   .editorial-prose {
     font-family: var(--font-serif);
+    font-size: 1.25rem;
     color: var(--color-ink);
-    line-height: 1.72;
+    line-height: 1.75;
+  }
+
+  @media (max-width: 768px) {
+    .editorial-prose {
+      font-size: 1.125rem;
+    }
   }
 
   .editorial-prose > * + * {
-    margin-top: 1.35em;
+    margin-top: 1.4em;
   }
 
   .editorial-prose h2 {
-    font-family: var(--font-sans);
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    margin-top: 2.25em;
+    font-family: var(--font-serif);
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-top: 2.4em;
     margin-bottom: 0.75em;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--color-hairline);
   }
 
   .editorial-prose h3 {
     font-family: var(--font-sans);
-    font-size: 1.2rem;
+    font-size: 1.1875rem;
     font-weight: 600;
-    margin-top: 1.75em;
+    letter-spacing: -0.01em;
+    margin-top: 1.9em;
     margin-bottom: 0.5em;
   }
 
@@ -315,14 +260,16 @@
   .editorial-prose a {
     color: var(--color-accent);
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 
   .editorial-prose blockquote {
     border-left: 3px solid var(--color-accent);
     background-color: var(--color-manila);
-    padding: 1rem 1.25rem;
-    margin: 1.75em 0;
+    border-radius: 0 0.75rem 0.75rem 0;
+    padding: 1.25rem 1.5rem;
+    margin: 2em 0;
     font-style: italic;
     color: var(--color-ink);
   }
@@ -342,44 +289,37 @@
   }
 
   .editorial-prose li + li {
-    margin-top: 0.4rem;
+    margin-top: 0.45rem;
   }
 
   .editorial-prose hr {
     border: 0;
     border-top: 1px solid var(--color-hairline);
-    margin: 2.25rem 0;
+    margin: 2.5rem 0;
   }
 
   .editorial-dropcap > p:first-of-type::first-letter {
     font-family: var(--font-serif);
-    font-size: 3.6rem;
-    font-weight: 700;
+    font-size: 4rem;
+    font-weight: 600;
     float: left;
-    line-height: 0.85;
-    padding-top: 0.1rem;
-    padding-right: 0.6rem;
+    line-height: 0.82;
+    padding-top: 0.15rem;
+    padding-right: 0.7rem;
     color: var(--color-ink);
   }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-
   .measure-65 {
     max-width: 65ch;
   }
-
   .font-serif {
     font-family: var(--font-serif);
   }
-
   .font-sans {
     font-family: var(--font-sans);
   }
-
   .font-mono {
     font-family: var(--font-mono);
   }

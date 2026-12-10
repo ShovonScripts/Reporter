@@ -1,4 +1,9 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Menu, Search, X } from 'lucide-react';
+import SearchCommandModal from '@/components/SearchCommandModal';
 
 interface SiteHeaderProps {
   journalistName?: string;
@@ -9,63 +14,120 @@ interface SiteHeaderProps {
 }
 
 export default function SiteHeader({
-  journalistName = 'ProDo Reporter',
-  positioningLine,
-  headerTagline = 'Independent Archive & Dispatches',
+  journalistName = 'Editorial Archive',
   activeNav = 'home',
-  compact = false,
 }: SiteHeaderProps) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const navLinkClass = (active: boolean) =>
+    `px-3.5 py-2 rounded-full text-sm font-medium transition-colors min-h-[40px] inline-flex items-center ${
+      active
+        ? 'bg-ink text-paper'
+        : 'text-muted hover:text-ink hover:bg-manila'
+    }`;
+
   return (
-    <header className="border-b-2 border-ink bg-paper">
-      <div className="border-b border-hairline">
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
+    <>
+      <header className="sticky top-0 z-40 backdrop-blur-md bg-paper/85 border-b border-hairline/80">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink no-underline"
+            className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-ink hover:opacity-80 transition-opacity"
           >
-            {compact ? journalistName : headerTagline}
+            {journalistName}
           </Link>
-          <nav aria-label="Primary" className="flex items-center gap-6 font-sans text-sm font-medium">
+
+          {/* Desktop Navigation */}
+          <nav aria-label="Primary" className="hidden md:flex items-center gap-1.5 font-sans">
+            <Link href="/archive" className={navLinkClass(activeNav === 'archive')}>
+              Archive
+            </Link>
+            <Link href="/#case-files" className={navLinkClass(activeNav === 'case-files')}>
+              Case files
+            </Link>
+            <Link href="/contact" className={navLinkClass(activeNav === 'contact')}>
+              Contact
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="ml-2 inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-manila hover:bg-hairline/80 text-sm text-muted hover:text-ink transition-colors cursor-pointer min-h-[40px]"
+              aria-label="Search archive"
+            >
+              <Search className="w-3.5 h-3.5" />
+              <span>Search</span>
+              <kbd className="hidden lg:inline-block text-[11px] px-1.5 py-0.5 rounded bg-white/80 text-muted border border-hairline">
+                ⌘K
+              </kbd>
+            </button>
+          </nav>
+
+          {/* Mobile Controls */}
+          <div className="flex md:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="p-2.5 rounded-full bg-manila text-ink cursor-pointer"
+              aria-label="Search archive"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="p-2.5 rounded-full bg-manila text-ink cursor-pointer"
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            >
+              {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu Drawer */}
+        {mobileOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className="md:hidden border-t border-hairline bg-paper px-4 py-3 space-y-1 font-sans"
+          >
             <Link
               href="/archive"
-              className={`min-h-[44px] inline-flex items-center ${
-                activeNav === 'archive' ? 'text-accent underline underline-offset-4' : 'text-ink hover:text-accent'
-              }`}
+              onClick={() => setMobileOpen(false)}
+              className="block px-3 py-2.5 rounded-xl text-sm font-medium text-ink hover:bg-manila"
             >
               Archive
             </Link>
             <Link
               href="/#case-files"
-              className={`min-h-[44px] inline-flex items-center ${
-                activeNav === 'case-files' ? 'text-accent underline underline-offset-4' : 'text-ink hover:text-accent'
-              }`}
+              onClick={() => setMobileOpen(false)}
+              className="block px-3 py-2.5 rounded-xl text-sm font-medium text-ink hover:bg-manila"
             >
-              Case Files
+              Case files
             </Link>
             <Link
               href="/contact"
-              className={`min-h-[44px] inline-flex items-center ${
-                activeNav === 'contact' ? 'text-accent underline underline-offset-4' : 'text-ink hover:text-accent'
-              }`}
+              onClick={() => setMobileOpen(false)}
+              className="block px-3 py-2.5 rounded-xl text-sm font-medium text-ink hover:bg-manila"
             >
               Contact
             </Link>
           </nav>
-        </div>
-      </div>
+        )}
+      </header>
 
-      {!compact && (
-        <div className="max-w-6xl mx-auto px-4 py-8 md:py-10 text-center">
-          <h1 className="font-serif text-4xl md:text-6xl font-bold tracking-tight text-ink">
-            {journalistName}
-          </h1>
-          {positioningLine && (
-            <p className="mt-3 font-sans text-base md:text-lg text-muted max-w-2xl mx-auto">
-              {positioningLine}
-            </p>
-          )}
-        </div>
-      )}
-    </header>
+      <SearchCommandModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+    </>
   );
 }

@@ -1,29 +1,29 @@
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
-import { Source_Serif_4, Public_Sans, IBM_Plex_Mono } from 'next/font/google';
+import { Newsreader, Plus_Jakarta_Sans, IBM_Plex_Mono } from 'next/font/google';
 import { getProfile } from '@/lib/server-api';
 import './globals.css';
 
-// Use Google Fonts for development (will self-host in production)
-const sourceSerif4 = Source_Serif_4({
+const newsreader = Newsreader({
   subsets: ['latin'],
-  variable: '--font-serif',
+  variable: '--font-newsreader',
   display: 'swap',
+  style: ['normal', 'italic'],
   weight: ['400', '500', '600', '700'],
 });
 
-const publicSans = Public_Sans({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-sans',
+  variable: '--font-jakarta',
   display: 'swap',
   weight: ['400', '500', '600', '700'],
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
   subsets: ['latin'],
-  variable: '--font-mono',
+  variable: '--font-ibm-mono',
   display: 'swap',
-  weight: ['400', '500', '600'],
+  weight: ['400', '500'],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,13 +48,6 @@ export async function generateMetadata(): Promise<Metadata> {
     robots: {
       index: true,
       follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
     },
     openGraph: {
       type: 'website',
@@ -74,8 +67,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F6F2EA' },
-    { media: '(prefers-color-scheme: dark)', color: '#16130F' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF9F6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0E0E0E' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -96,13 +89,13 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sourceSerif4.variable} ${publicSans.variable} ${ibmPlexMono.variable}`}
+      className={`${newsreader.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
       style={accentColor ? ({ '--color-accent': accentColor } as CSSProperties) : undefined}
     >
       <head>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen bg-paper text-ink font-serif antialiased">
+      <body className="min-h-screen bg-paper text-ink font-sans antialiased">
         {children}
       </body>
     </html>

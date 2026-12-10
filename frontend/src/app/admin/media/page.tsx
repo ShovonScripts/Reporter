@@ -390,8 +390,8 @@ export default function AdminMediaPage() {
                 )}
 
                 {!item.rights_confirmed && (
-                  <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-medium inline-flex items-center gap-1">
-                    <ShieldAlert className="w-3 h-3" />
+                  <span className="status-pill status-warning absolute top-2.5 left-2.5 backdrop-blur-sm">
+                    <ShieldAlert className="w-3 h-3 mr-1" />
                     Unconfirmed
                   </span>
                 )}
@@ -457,7 +457,7 @@ export default function AdminMediaPage() {
                     <button
                       type="button"
                       onClick={() => void handleDelete(item)}
-                      className="p-1.5 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
                       title="Delete file"
                       aria-label="Delete file"
                     >

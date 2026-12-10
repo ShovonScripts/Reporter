@@ -139,7 +139,7 @@ export default function AdminCategoriesPage() {
                   </tr>
                 ) : (
                   categories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-white/50">
+                    <tr key={cat.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 font-medium">{cat.name}</td>
                       <td className="px-4 py-4 text-sm text-muted font-mono">{cat.slug}</td>
                       <td className="px-4 py-4 text-sm text-muted max-w-xs truncate">
@@ -156,7 +156,7 @@ export default function AdminCategoriesPage() {
                           </button>
                           <button
                             onClick={() => handleDelete(cat.id)}
-                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
+                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                           >
                             Delete
                           </button>

@@ -260,7 +260,7 @@ export default function EditCaseFilePage() {
           <button
             type="button"
             onClick={() => void handleDelete()}
-            className="btn btn-secondary text-red-700 hover:bg-red-50"
+            className="btn btn-secondary text-red-600 dark:text-red-400 hover:bg-red-500/10"
           >
             Delete
           </button>
@@ -400,7 +400,7 @@ export default function EditCaseFilePage() {
                 <button
                   type="button"
                   onClick={() => void handleRemovePart(part.id)}
-                  className="p-1.5 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                  className="p-1.5 rounded-lg text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                   aria-label="Remove part"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -448,7 +448,7 @@ export default function EditCaseFilePage() {
                 <button
                   type="button"
                   onClick={() => void handleRemoveTimeline(ev.id)}
-                  className="p-1.5 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                  className="p-1.5 rounded-lg text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                   aria-label="Remove timeline event"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -492,7 +492,7 @@ export default function EditCaseFilePage() {
                 <button
                   type="button"
                   onClick={() => void handleRemoveDocument(doc.id)}
-                  className="p-1.5 rounded-lg text-muted hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                  className="p-1.5 rounded-lg text-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
                   aria-label="Remove document"
                 >
                   <Trash2 className="w-4 h-4" />

@@ -128,7 +128,7 @@ export default function AdminTagsPage() {
                   </tr>
                 ) : (
                   tags.map((tag) => (
-                    <tr key={tag.id} className="hover:bg-white/50">
+                    <tr key={tag.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 font-medium">{tag.name}</td>
                       <td className="px-4 py-4 text-sm text-muted font-mono">{tag.slug}</td>
                       <td className="px-4 py-4 text-right">
@@ -141,7 +141,7 @@ export default function AdminTagsPage() {
                           </button>
                           <button
                             onClick={() => handleDelete(tag.id)}
-                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
+                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                           >
                             Delete
                           </button>

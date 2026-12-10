@@ -120,7 +120,7 @@ export default function AdminAnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {summary.views_by_day.slice().reverse().map((day) => (
-                    <tr key={day.date} className="hover:bg-white/50">
+                    <tr key={day.date} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-3 text-sm font-mono">{day.date}</td>
                       <td className="px-4 py-3 text-right text-sm">{formatNumber(day.views)}</td>
                       <td className="px-4 py-3 text-right text-sm text-muted">{formatNumber(day.unique_visitors)}</td>
@@ -153,7 +153,7 @@ export default function AdminAnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {summary.top_articles.map((item) => (
-                    <tr key={item.article_id} className="hover:bg-white/50">
+                    <tr key={item.article_id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-3">
                         {item.article ? (
                           <Link href={`/archive/${item.article.slug}`} target="_blank" className="font-medium hover:underline">
@@ -197,7 +197,7 @@ export default function AdminAnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {articles.map((item) => (
-                    <tr key={item.article_id} className="hover:bg-white/50">
+                    <tr key={item.article_id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-3">
                         {item.article ? (
                           <Link href={`/archive/${item.article.slug}`} target="_blank" className="font-medium hover:underline">
@@ -255,7 +255,7 @@ export default function AdminAnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {summary.top_referrers.map((ref, i) => (
-                    <tr key={i} className="hover:bg-white/50">
+                    <tr key={i} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-3 text-sm">{ref.source || 'Direct'}</td>
                       <td className="px-4 py-3 text-right text-sm">{formatNumber(ref.views)}</td>
                     </tr>
@@ -285,7 +285,7 @@ export default function AdminAnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-hairline">
                   {summary.top_pages.map((page, i) => (
-                    <tr key={i} className="hover:bg-white/50">
+                    <tr key={i} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-3 text-sm font-mono">{page.path}</td>
                       <td className="px-4 py-3 text-right text-sm">{formatNumber(page.views)}</td>
                     </tr>

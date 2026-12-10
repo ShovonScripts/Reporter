@@ -17,10 +17,10 @@ interface NewsletterIssue {
 }
 
 const statusColors: Record<string, string> = {
-  draft: 'bg-gray-100 text-gray-800',
-  scheduled: 'bg-blue-100 text-blue-800',
-  sending: 'bg-yellow-100 text-yellow-800',
-  sent: 'bg-green-100 text-green-800',
+  draft: 'status-neutral',
+  scheduled: 'status-info',
+  sending: 'status-warning',
+  sent: 'status-success',
 };
 
 export default function AdminNewsletterPage() {
@@ -234,7 +234,7 @@ export default function AdminNewsletterPage() {
                   </tr>
                 ) : (
                   issues.map((issue) => (
-                    <tr key={issue.id} className="hover:bg-white/50">
+                    <tr key={issue.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 max-w-md">
                         <button
                           type="button"
@@ -248,7 +248,7 @@ export default function AdminNewsletterPage() {
                         )}
                       </td>
                       <td className="px-4 py-4">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-none ${statusColors[issue.status]}`}>
+                        <span className={`status-pill ${statusColors[issue.status] || 'status-neutral'}`}>
                           {issue.status}
                         </span>
                       </td>
@@ -304,7 +304,7 @@ export default function AdminNewsletterPage() {
                           </button>
                           <button
                             onClick={() => handleDelete(issue.id)}
-                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
+                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                           >
                             Delete
                           </button>

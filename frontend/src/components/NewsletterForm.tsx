@@ -59,7 +59,14 @@ export default function NewsletterForm({ buttonLabel = 'Subscribe' }: { buttonLa
         </button>
       </div>
       {message && (
-        <p className={`text-sm ${status === 'success' ? 'text-green-700' : 'text-red-600'}`} role="status">
+        <p
+          className={`text-sm ${
+            status === 'success'
+              ? 'text-emerald-700 dark:text-emerald-300'
+              : 'text-red-700 dark:text-red-300'
+          }`}
+          role="status"
+        >
           {message}
         </p>
       )}

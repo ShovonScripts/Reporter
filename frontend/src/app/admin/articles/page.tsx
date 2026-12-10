@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
+import { ExternalLink, Pencil, Plus, Star } from 'lucide-react';
 import { api, PaginationMeta } from '@/lib/api';
 
 interface Article {
@@ -58,15 +59,15 @@ export default function AdminArticlesPage() {
   }, [loadArticles]);
 
   const statusColors: Record<string, string> = {
-    published: 'bg-green-100 text-green-800',
-    draft: 'bg-gray-100 text-gray-800',
-    scheduled: 'bg-blue-100 text-blue-800',
-    archived: 'bg-gray-100 text-gray-600',
+    published: 'status-success',
+    draft: 'status-neutral',
+    scheduled: 'status-info',
+    archived: 'status-neutral',
   };
 
   const typeBadges: Record<string, string> = {
-    external: 'badge-external',
-    internal: 'badge-internal',
+    external: 'status-neutral',
+    internal: 'status-info',
   };
 
   return (
@@ -76,8 +77,9 @@ export default function AdminArticlesPage() {
           <h1 className="text-3xl font-bold">Articles</h1>
           <p className="text-muted mt-1">Manage all articles — external publications and original writing.</p>
         </div>
-        <Link href="/admin/articles/new" className="btn btn-primary">
-          + New Article
+        <Link href="/admin/articles/new" className="btn btn-primary rounded-full">
+          <Plus className="w-4 h-4" />
+          <span>New Article</span>
         </Link>
       </div>
 
@@ -143,7 +145,7 @@ export default function AdminArticlesPage() {
                   </tr>
                 ) : (
                   articles.map((article) => (
-                    <tr key={article.id} className="hover:bg-white/50">
+                    <tr key={article.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4">
                         <Link
                           href={`/admin/articles/${article.id}`}
@@ -161,12 +163,12 @@ export default function AdminArticlesPage() {
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <span className={`badge ${typeBadges[article.type]}`}>
+                        <span className={`status-pill ${typeBadges[article.type] || 'status-neutral'}`}>
                           {article.type === 'external' ? 'External' : 'Original'}
                         </span>
                       </td>
                       <td className="px-4 py-4">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-none ${statusColors[article.status] || 'bg-gray-100 text-gray-800'}`}>
+                        <span className={`status-pill ${statusColors[article.status] || 'status-neutral'}`}>
                           {article.status}
                         </span>
                       </td>
@@ -180,7 +182,10 @@ export default function AdminArticlesPage() {
                       </td>
                       <td className="px-4 py-4">
                         {article.is_featured ? (
-                          <span className="text-accent font-medium">★ Featured</span>
+                          <span className="inline-flex items-center gap-1 text-accent font-medium text-xs">
+                            <Star className="w-3.5 h-3.5 fill-current" />
+                            <span>Featured</span>
+                          </span>
                         ) : (
                           <span className="text-muted">—</span>
                         )}
@@ -189,16 +194,18 @@ export default function AdminArticlesPage() {
                         <div className="flex items-center justify-end gap-2">
                           <Link
                             href={`/admin/articles/${article.id}`}
-                            className="btn btn-secondary text-sm py-1 px-3"
+                            className="btn btn-secondary text-xs py-1.5 px-3"
                           >
-                            Edit
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Edit</span>
                           </Link>
                           <Link
                             href={`/archive/${article.slug}`}
                             target="_blank"
-                            className="btn btn-secondary text-sm py-1 px-3"
+                            className="btn btn-secondary text-xs py-1.5 px-3"
                           >
-                            View
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>View</span>
                           </Link>
                         </div>
                       </td>

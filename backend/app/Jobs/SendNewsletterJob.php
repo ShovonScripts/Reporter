@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Mail\NewsletterIssue as NewsletterIssueMail;
+use App\Mail\NewsletterIssueMail;
 use App\Models\NewsletterIssue;
 use App\Models\Subscriber;
 use Illuminate\Bus\Queueable;
@@ -59,13 +59,9 @@ class SendNewsletterJob implements ShouldQueue
         foreach ($chunks as $chunk) {
             foreach ($chunk as $subscriber) {
                 try {
-                    if (! $subscriber->unsubscribe_token_hash) {
-                        $unsubscribeToken = Subscriber::generateToken();
-                        $subscriber->setUnsubscribeToken($unsubscribeToken);
-                        $subscriber->save();
-                    } else {
-                        $unsubscribeToken = $subscriber->getRawOriginal('unsubscribe_token_hash');
-                    }
+                    $unsubscribeToken = Subscriber::generateToken();
+                    $subscriber->setUnsubscribeToken($unsubscribeToken);
+                    $subscriber->save();
 
                     $unsubscribeUrl = rtrim(config('app.frontend_url'), '/')."/newsletter/unsubscribe/{$unsubscribeToken}";
 

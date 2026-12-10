@@ -55,13 +55,13 @@ export default function AdminCaseFilesPage() {
   }, [loadCaseFiles]);
 
   const statusColors: Record<string, string> = {
-    published: 'bg-green-100 text-green-800',
-    draft: 'bg-gray-100 text-gray-800',
+    published: 'status-success',
+    draft: 'status-neutral',
   };
 
   const caseStatusColors: Record<string, string> = {
-    complete: 'bg-blue-100 text-blue-800',
-    ongoing: 'bg-orange-100 text-orange-800',
+    complete: 'status-info',
+    ongoing: 'status-warning',
   };
 
   return (
@@ -124,7 +124,7 @@ export default function AdminCaseFilesPage() {
                   </tr>
                 ) : (
                   caseFiles.map((cf) => (
-                    <tr key={cf.id} className="hover:bg-white/50">
+                    <tr key={cf.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4">
                         <Link
                           href={`/admin/case-files/${cf.id}`}
@@ -136,13 +136,13 @@ export default function AdminCaseFilesPage() {
                         {cf.deck && <p className="text-sm text-muted mt-1">{cf.deck}</p>}
                       </td>
                       <td className="px-4 py-4">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-none ${statusColors[cf.status] || 'bg-gray-100 text-gray-800'}`}>
+                        <span className={`status-pill ${statusColors[cf.status] || 'status-neutral'}`}>
                           {cf.status}
                         </span>
                       </td>
                       <td className="px-4 py-4">
                         {cf.case_status && (
-                          <span className={`px-2 py-1 text-xs font-medium rounded-none ${caseStatusColors[cf.case_status] || 'bg-gray-100 text-gray-800'}`}>
+                          <span className={`status-pill ${caseStatusColors[cf.case_status] || 'status-neutral'}`}>
                             {cf.case_status}
                           </span>
                         )}

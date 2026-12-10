@@ -135,7 +135,7 @@ export default function AdminPublicationsPage() {
                   </tr>
                 ) : (
                   publications.map((pub) => (
-                    <tr key={pub.id} className="hover:bg-white/50">
+                    <tr key={pub.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 font-medium">{pub.name}</td>
                       <td className="px-4 py-4 text-sm text-muted font-mono">{pub.slug}</td>
                       <td className="px-4 py-4 text-sm text-muted max-w-xs truncate">
@@ -155,7 +155,7 @@ export default function AdminPublicationsPage() {
                           </button>
                           <button
                             onClick={() => handleDelete(pub.id)}
-                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
+                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                           >
                             Delete
                           </button>

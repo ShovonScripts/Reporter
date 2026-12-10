@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
@@ -236,7 +237,7 @@ export default function AdminProfilePage() {
                   </tr>
                 ) : (
                   filteredEntries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-white/50">
+                    <tr key={entry.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 text-sm font-mono text-muted">{entry.position}</td>
                       <td className="px-4 py-4 font-medium max-w-md truncate">{entry.title}</td>
                       <td className="px-4 py-4 text-sm text-muted max-w-xs truncate">
@@ -247,9 +248,9 @@ export default function AdminProfilePage() {
                       </td>
                       <td className="px-4 py-4">
                         {entry.verified ? (
-                          <span className="px-2 py-1 text-xs font-medium rounded-none bg-green-100 text-green-800">Yes</span>
+                          <span className="status-pill status-success">Yes</span>
                         ) : (
-                          <span className="px-2 py-1 text-xs font-medium rounded-none bg-gray-100 text-gray-800">No</span>
+                          <span className="status-pill status-neutral">No</span>
                         )}
                       </td>
                       <td className="px-4 py-4 text-right">
@@ -257,28 +258,32 @@ export default function AdminProfilePage() {
                           <button
                             onClick={() => moveUp(entry.id, entry.position)}
                             disabled={entry.position === 0}
-                            className="btn btn-secondary text-sm py-1 px-2"
+                            className="btn btn-secondary text-sm py-1.5 px-2 disabled:opacity-40"
+                            aria-label="Move up"
                           >
-                            ↑
+                            <ArrowUp className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => moveDown(entry.id, entry.position)}
                             disabled={entry.position === filteredEntries.length - 1}
-                            className="btn btn-secondary text-sm py-1 px-2"
+                            className="btn btn-secondary text-sm py-1.5 px-2 disabled:opacity-40"
+                            aria-label="Move down"
                           >
-                            ↓
+                            <ArrowDown className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => openEdit(entry)}
-                            className="btn btn-secondary text-sm py-1 px-3"
+                            className="btn btn-secondary text-xs py-1.5 px-3"
                           >
-                            Edit
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Edit</span>
                           </button>
                           <button
                             onClick={() => handleDelete(entry.id)}
-                            className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
+                            className="btn btn-secondary text-xs py-1.5 px-3 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                           >
-                            Delete
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
                           </button>
                         </div>
                       </td>

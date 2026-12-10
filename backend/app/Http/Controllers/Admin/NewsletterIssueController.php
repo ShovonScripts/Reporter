@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SendNewsletterJob;
-use App\Mail\NewsletterIssue as NewsletterIssueMail;
+use App\Mail\NewsletterIssueMail;
 use App\Models\NewsletterIssue;
 use App\Models\Subscriber;
 use Illuminate\Http\JsonResponse;
@@ -149,17 +149,17 @@ class NewsletterIssueController extends Controller
         ]);
 
         $subscriber = Subscriber::where('email', $request->test_email)->first();
+        $unsubscribeToken = Subscriber::generateToken();
 
         if (! $subscriber) {
             $subscriber = new Subscriber([
                 'email' => $request->test_email,
                 'status' => 'confirmed',
             ]);
+        } else {
+            $subscriber->setUnsubscribeToken($unsubscribeToken);
+            $subscriber->save();
         }
-
-        $unsubscribeToken = Subscriber::generateToken();
-        $subscriber->setUnsubscribeToken($unsubscribeToken);
-        $subscriber->save();
 
         $unsubscribeUrl = rtrim(config('app.frontend_url'), '/')."/newsletter/unsubscribe/{$unsubscribeToken}";
 

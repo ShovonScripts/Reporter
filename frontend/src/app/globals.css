@@ -134,6 +134,30 @@ html.dark .bg-white\/50 {
   background-color: rgba(31, 31, 31, 0.8);
 }
 
+html.dark .status-success {
+  background-color: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.32);
+}
+
+html.dark .status-info {
+  background-color: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.32);
+}
+
+html.dark .status-warning {
+  background-color: rgba(251, 191, 36, 0.16);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+html.dark .status-danger {
+  background-color: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
 @layer components {
   .article-column {
     max-width: var(--spacing-article);
@@ -258,6 +282,50 @@ html.dark .bg-white\/50 {
     font-weight: 500;
     border-radius: 9999px;
     border: 1px solid var(--border-hairline);
+  }
+
+  /* Semantic Status Pills (Light & Dark safe) */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    text-transform: capitalize;
+    white-space: nowrap;
+  }
+
+  .status-success {
+    background-color: rgba(22, 163, 74, 0.12);
+    color: #166534;
+    border-color: rgba(22, 163, 74, 0.28);
+  }
+
+  .status-info {
+    background-color: rgba(37, 99, 235, 0.12);
+    color: #1e40af;
+    border-color: rgba(37, 99, 235, 0.28);
+  }
+
+  .status-warning {
+    background-color: rgba(217, 119, 6, 0.14);
+    color: #92400e;
+    border-color: rgba(217, 119, 6, 0.3);
+  }
+
+  .status-danger {
+    background-color: rgba(220, 38, 38, 0.12);
+    color: #991b1b;
+    border-color: rgba(220, 38, 38, 0.28);
+  }
+
+  .status-neutral {
+    background-color: var(--bg-manila);
+    color: var(--text-muted);
+    border-color: var(--border-hairline);
   }
 
   /* Editorial Long-Read Prose */

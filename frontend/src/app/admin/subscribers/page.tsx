@@ -15,10 +15,10 @@ interface Subscriber {
 }
 
 const statusColors: Record<string, string> = {
-  confirmed: 'bg-green-100 text-green-800',
-  pending: 'bg-yellow-100 text-yellow-800',
-  unsubscribed: 'bg-gray-100 text-gray-800',
-  bounced: 'bg-red-100 text-red-800',
+  confirmed: 'status-success',
+  pending: 'status-warning',
+  unsubscribed: 'status-neutral',
+  bounced: 'status-danger',
 };
 
 export default function AdminSubscribersPage() {
@@ -166,10 +166,10 @@ export default function AdminSubscribersPage() {
                   </tr>
                 ) : (
                   subscribers.map((sub) => (
-                    <tr key={sub.id} className="hover:bg-white/50">
+                    <tr key={sub.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 font-medium">{sub.email}</td>
                       <td className="px-4 py-4">
-                        <span className={`px-2 py-1 text-xs font-medium rounded-none ${statusColors[sub.status]}`}>
+                        <span className={`status-pill ${statusColors[sub.status] || 'status-neutral'}`}>
                           {sub.status}
                         </span>
                       </td>
@@ -179,7 +179,7 @@ export default function AdminSubscribersPage() {
                       <td className="px-4 py-4 text-right">
                         <button
                           onClick={() => handleDelete(sub.id)}
-                          className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
+                          className="btn btn-secondary text-sm py-1 px-3 text-red-600 dark:text-red-400 hover:bg-red-500/10"
                         >
                           Remove
                         </button>

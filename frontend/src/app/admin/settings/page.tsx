@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AtSign, Globe, Mail, Shield } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
@@ -29,10 +30,10 @@ const settingsSchema = z.object({
 type SettingsForm = z.infer<typeof settingsSchema>;
 
 const defaultSocialLinks = [
-  { platform: 'Twitter', url: '', icon: '𝕏' },
-  { platform: 'LinkedIn', url: '', icon: 'in' },
-  { platform: 'Email', url: '', icon: '✉' },
-  { platform: 'Signal', url: '', icon: '🔒' },
+  { platform: 'Twitter', url: '', Icon: AtSign },
+  { platform: 'LinkedIn', url: '', Icon: Globe },
+  { platform: 'Email', url: '', Icon: Mail },
+  { platform: 'Signal', url: '', Icon: Shield },
 ];
 
 export default function AdminSettingsPage() {
@@ -231,18 +232,23 @@ export default function AdminSettingsPage() {
           <p className="text-sm text-muted">These appear in the footer and contact section.</p>
 
           <div className="space-y-4">
-            {defaultSocialLinks.map((link, index) => (
-              <div key={link.platform} className="flex items-center gap-4">
-                <span className="font-mono text-lg w-10 text-center">{link.icon}</span>
-                <label className="label w-24 mb-0">{link.platform}</label>
-                <input
-                  type="url"
-                  {...register(`social_links.${index}`)}
-                  className="input flex-1"
-                  placeholder={`https://${link.platform.toLowerCase()}.com/...`}
-                />
-              </div>
-            ))}
+            {defaultSocialLinks.map((link, index) => {
+              const Icon = link.Icon;
+              return (
+                <div key={link.platform} className="flex items-center gap-4">
+                  <span className="w-10 h-10 rounded-xl bg-manila flex items-center justify-center text-muted flex-shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <label className="label w-24 mb-0">{link.platform}</label>
+                  <input
+                    type="url"
+                    {...register(`social_links.${index}`)}
+                    className="input flex-1"
+                    placeholder={`https://${link.platform.toLowerCase()}.com/...`}
+                  />
+                </div>
+              );
+            })}
           </div>
         </section>
 

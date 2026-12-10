@@ -84,20 +84,33 @@ export default function AdminLayout({
   };
 
   return (
-    <div className="min-h-screen bg-paper font-serif">
-      <header className="border-b border-hairline bg-white sticky top-0 z-40">
+    <div className="min-h-screen bg-paper font-sans text-ink">
+      <header className="border-b-2 border-ink bg-paper sticky top-0 z-40">
         <div className="flex items-center justify-between h-16 px-4 md:px-8">
-          <Link href="/admin" className="text-xl font-bold text-ink">
-            ProDo Reporter Admin
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link href="/admin" className="font-serif text-xl font-bold text-ink no-underline">
+              Editorial Admin
+            </Link>
+            <span className="hidden sm:inline-block font-mono text-[11px] uppercase tracking-wider text-muted border-l border-hairline pl-3">
+              CMS
+            </span>
+          </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary text-xs py-2 px-3 no-underline"
+            >
+              View Site ↗
+            </a>
             <span className="text-sm text-muted hidden md:block">
               {user.name}
             </span>
             <button
               onClick={handleLogout}
-              className="btn btn-secondary text-sm py-2 px-3"
+              className="btn btn-secondary text-xs py-2 px-3"
             >
               Logout
             </button>
@@ -129,21 +142,27 @@ export default function AdminLayout({
 
       <div className="flex">
         {/* Sidebar */}
-        <aside className="hidden md:block w-64 border-r border-hairline bg-white min-h-[calc(100vh-4rem)] sticky top-16">
-          <nav className="p-4 space-y-1" aria-label="Admin navigation">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-none transition-colors ${
-                  pathname === item.href
-                    ? 'bg-ink text-white'
-                    : 'text-muted hover:bg-manila hover:text-ink'
-                }`}
-              >
-                <span>{item.name}</span>
-              </Link>
-            ))}
+        <aside className="hidden md:block w-60 border-r border-hairline bg-white min-h-[calc(100vh-4rem)] sticky top-16">
+          <nav className="p-3 space-y-0.5" aria-label="Admin navigation">
+            {navigation.map((item) => {
+              const isActive =
+                item.href === '/admin'
+                  ? pathname === '/admin'
+                  : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3 py-2.5 text-sm rounded-none transition-colors no-underline ${
+                    isActive
+                      ? 'border-l-2 border-accent bg-manila/70 text-ink font-semibold'
+                      : 'border-l-2 border-transparent text-muted hover:bg-manila/40 hover:text-ink font-medium'
+                  }`}
+                >
+                  <span>{item.name}</span>
+                </Link>
+              );
+            })}
           </nav>
         </aside>
 

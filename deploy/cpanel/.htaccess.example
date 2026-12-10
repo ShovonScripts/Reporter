@@ -1,0 +1,16 @@
+# Example Apache / cPanel .htaccess for public_html when hosting Next.js (Node.js App on port 3000)
+# and Laravel (placed in ~/prodo-reporter/backend) on the SAME domain.
+#
+# Ensure mod_rewrite and mod_proxy / mod_proxy_http are enabled on your cPanel host.
+
+RewriteEngine On
+
+# Serve uploaded media directly from Laravel storage symlink
+RewriteRule ^storage/(.*)$ /home/YOUR_CPANEL_USER/prodo-reporter/backend/storage/app/public/$1 [L]
+
+# Route Laravel API and Sanctum CSRF requests to Laravel's public/index.php
+# (Or symlink public_html/api -> backend/public if using PHP-FPM directly)
+RewriteRule ^(api|sanctum)/(.*)$ http://127.0.0.1:8000/$1/$2 [P,L]
+
+# Route everything else to Next.js Node.js App
+RewriteRule ^(.*)$ http://127.0.0.1:3000/$1 [P,L]

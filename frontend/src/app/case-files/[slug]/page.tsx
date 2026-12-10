@@ -17,11 +17,11 @@ export async function generateMetadata({ params }: CaseFilePageProps): Promise<M
   const caseFile = await getCachedCaseFile(slug);
 
   if (!caseFile) {
-    return { title: 'Case file not found | ProDo Reporter' };
+    return { title: 'Case file not found' };
   }
 
   return {
-    title: caseFile.seo_title || `${caseFile.title} | ProDo Reporter`,
+    title: caseFile.seo_title || caseFile.title,
     description: caseFile.seo_description || caseFile.deck || undefined,
     openGraph: {
       title: caseFile.seo_title || caseFile.title,
@@ -43,7 +43,8 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
   if (!caseFile) notFound();
 
-  const journalistName = profile?.journalist_name || 'ProDo Reporter';
+  const journalistName = profile?.journalist_name || profile?.site_name || 'Editorial Archive';
+  const footerText = profile?.footer_text || 'Published independently.';
   const period = formatPeriod(caseFile.period_start, caseFile.period_end);
   const isComplete = caseFile.case_status === 'complete';
   const hasTimeline = caseFile.timeline.length > 0;
@@ -266,7 +267,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
         </div>
       </div>
 
-      <SiteFooter journalistName={journalistName} />
+      <SiteFooter journalistName={journalistName} footerText={footerText} />
     </div>
   );
 }

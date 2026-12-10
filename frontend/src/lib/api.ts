@@ -73,6 +73,16 @@ class ApiClient {
     return this.client.get('/admin/auth/user');
   }
 
+  async updateAccount(data: {
+    name: string;
+    email: string;
+    current_password?: string;
+    new_password?: string;
+    new_password_confirmation?: string;
+  }) {
+    return this.client.put('/admin/auth/account', data);
+  }
+
   async enableTwoFactor(password: string, code: string) {
     return this.client.post('/admin/auth/two-factor', { password, code });
   }

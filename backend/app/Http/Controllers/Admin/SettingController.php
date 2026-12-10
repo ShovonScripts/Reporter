@@ -19,14 +19,23 @@ class SettingController extends Controller
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
+            'site_name' => 'nullable|string|max:255',
+            'site_description' => 'nullable|string|max:500',
             'journalist_name' => 'nullable|string|max:255',
             'positioning_line' => 'nullable|string|max:255',
             'bio' => 'nullable|string',
+            'header_tagline' => 'nullable|string|max:255',
+            'footer_text' => 'nullable|string|max:255',
+            'case_files_intro' => 'nullable|string|max:500',
+            'newsletter_heading' => 'nullable|string|max:255',
+            'newsletter_copy' => 'nullable|string',
+            'newsletter_consent_version' => 'nullable|string|max:20',
+            'contact_intro' => 'nullable|string|max:500',
+            'contact_notification_email' => 'nullable|email|max:255',
+            'accent_color' => ['nullable', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'social_links' => 'nullable|array',
             'social_links.*' => 'nullable|string|url|max:500',
             'contact_details' => 'nullable|array',
-            'newsletter_copy' => 'nullable|string',
-            'newsletter_consent_version' => 'nullable|string|max:20',
         ]);
 
         if (isset($validated['social_links'])) {

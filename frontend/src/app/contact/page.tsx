@@ -5,7 +5,7 @@ import SiteHeader from '@/components/SiteHeader';
 import { getProfile } from '@/lib/server-api';
 
 export const metadata: Metadata = {
-  title: 'Contact | ProDo Reporter',
+  title: 'Contact',
   description: 'Send a tip, correction, or collaboration inquiry.',
 };
 
@@ -18,7 +18,11 @@ function readDetail(details: Record<string, unknown>, key: string): string {
 
 export default async function ContactPage() {
   const profile = await getProfile();
-  const journalistName = profile?.journalist_name || 'ProDo Reporter';
+  const journalistName = profile?.journalist_name || profile?.site_name || 'Editorial Archive';
+  const footerText = profile?.footer_text || 'Published independently.';
+  const contactIntro =
+    profile?.contact_intro ||
+    'For tips, corrections, or collaboration inquiries. Confidential tips are welcome.';
   const details = profile?.contact_details ?? {};
   const email = readDetail(details, 'email');
   const phone = readDetail(details, 'phone');
@@ -37,7 +41,7 @@ export default async function ContactPage() {
             Contact
           </h1>
           <p className="font-sans text-base text-muted mt-2 max-w-2xl">
-            For tips, corrections, or collaboration inquiries. Confidential tips are welcome.
+            {contactIntro}
           </p>
         </div>
 
@@ -85,7 +89,7 @@ export default async function ContactPage() {
         </div>
       </main>
 
-      <SiteFooter journalistName={journalistName} />
+      <SiteFooter journalistName={journalistName} footerText={footerText} />
     </div>
   );
 }

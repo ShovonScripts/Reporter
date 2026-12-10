@@ -3,6 +3,7 @@ import Link from 'next/link';
 interface SiteHeaderProps {
   journalistName?: string;
   positioningLine?: string;
+  headerTagline?: string;
   activeNav?: 'home' | 'archive' | 'case-files' | 'contact';
   compact?: boolean;
 }
@@ -10,6 +11,7 @@ interface SiteHeaderProps {
 export default function SiteHeader({
   journalistName = 'ProDo Reporter',
   positioningLine,
+  headerTagline = 'Independent Archive & Dispatches',
   activeNav = 'home',
   compact = false,
 }: SiteHeaderProps) {
@@ -21,7 +23,7 @@ export default function SiteHeader({
             href="/"
             className="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink no-underline"
           >
-            {compact ? journalistName : 'Independent Archive & Dispatches'}
+            {compact ? journalistName : headerTagline}
           </Link>
           <nav aria-label="Primary" className="flex items-center gap-6 font-sans text-sm font-medium">
             <Link

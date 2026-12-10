@@ -53,3 +53,43 @@ npm run build
    ```
    * * * * * cd /var/www/prodo-reporter/backend && php artisan schedule:run >> /dev/null 2>&1
    ```
+
+---
+
+## cPanel Deployment (Any Domain, White-Label Ready)
+
+You can install this on any domain with cPanel (supporting PHP 8.2+, MySQL 8+, and cPanel **Setup Node.js App**):
+
+1. **Upload files**: Place `backend/` and `frontend/` in `~/prodo-reporter/` (outside `public_html`).
+2. **Create MySQL Database** in cPanel → MySQL Databases, then configure `backend/.env`:
+   - `APP_URL=https://yourdomain.com`
+   - `FRONTEND_URL=https://yourdomain.com`
+   - `SANCTUM_STATEFUL_DOMAINS=yourdomain.com,www.yourdomain.com`
+   - `DB_CONNECTION=mysql` + your cPanel DB credentials
+   - `MAIL_MAILER=smtp` + your cPanel or transactional SMTP credentials
+3. **Initialize Laravel** (via cPanel Terminal or SSH):
+   ```bash
+   cd ~/prodo-reporter/backend
+   composer install --no-dev --optimize-autoloader
+   php artisan key:generate
+   php artisan migrate --force
+   php artisan db:seed --force
+   php artisan storage:link
+   ```
+4. **Build Frontend (Domain-Independent)**:
+   In `frontend/.env.local`, use a relative `NEXT_PUBLIC_API_URL` so the build works on any domain:
+   ```env
+   NEXT_PUBLIC_API_URL=/api/v1
+   NEXT_PUBLIC_SITE_URL=https://yourdomain.com
+   API_URL=https://yourdomain.com/api/v1
+   ```
+   Then run `npm ci && npm run build` and start the Node.js App (`npm run start`) in cPanel.
+5. **Route Traffic**: Use `deploy/cpanel/.htaccess.example` (or cPanel Application Manager / Apache proxy) to route `/api/*` and `/sanctum/*` to Laravel and `/` to Next.js.
+6. **cPanel Cron Jobs**:
+   - Queue worker (every minute): `/usr/local/bin/php /home/USER/prodo-reporter/backend/artisan queue:work database --stop-when-empty --tries=3 >/dev/null 2>&1`
+   - Scheduler (every minute): `/usr/local/bin/php /home/USER/prodo-reporter/backend/artisan schedule:run >/dev/null 2>&1`
+7. **Customize Everything from Admin**:
+   Log in at `https://yourdomain.com/admin/login` (default `admin@prodo.test` / `password`), then go to **Settings** (`/admin/settings`) to update:
+   - **Admin Name, Email & Password** (change immediately after first login)
+   - **Website Name, Meta Description, Accent Color, Header Tagline, Footer Note, Newsletter Heading, Contact Intro**
+   - **Journalist Name, Bio, Positioning Line, Social Links, and Contact Details**

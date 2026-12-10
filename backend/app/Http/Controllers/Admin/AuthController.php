@@ -280,4 +280,39 @@ class AuthController extends Controller
             'message' => 'Recovery code accepted.',
         ]);
     }
+
+    public function updateAccount(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+            'current_password' => 'required_with:new_password|nullable|string',
+            'new_password' => 'nullable|string|min:8|confirmed',
+        ]);
+
+        if (! empty($validated['new_password'])) {
+            if (! Hash::check((string) $validated['current_password'], $user->password)) {
+                throw ValidationException::withMessages([
+                    'current_password' => 'Current password is incorrect.',
+                ]);
+            }
+            $user->password = Hash::make($validated['new_password']);
+        }
+
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+        $user->save();
+
+        return response()->json([
+            'message' => 'Account updated successfully.',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'two_factor_enabled' => $user->hasTwoFactorEnabled(),
+            ],
+        ]);
+    }
 }

@@ -96,12 +96,20 @@ export interface CaseFileDetail extends CaseFileSummary {
 }
 
 export interface Profile {
+  site_name?: string;
+  site_description?: string;
   journalist_name: string;
   positioning_line: string;
   bio: string;
+  header_tagline?: string;
+  footer_text?: string;
+  case_files_intro?: string;
+  newsletter_heading?: string;
+  newsletter_copy: string;
+  contact_intro?: string;
+  accent_color?: string;
   social_links: unknown[];
   contact_details: Record<string, unknown>;
-  newsletter_copy: string;
   career: unknown[];
   education: unknown[];
   recognition: unknown[];

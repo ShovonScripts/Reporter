@@ -18,11 +18,11 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   const article = await getCachedArticle(slug);
 
   if (!article) {
-    return { title: 'Article not found | ProDo Reporter' };
+    return { title: 'Article not found' };
   }
 
   return {
-    title: article.seo_title || `${article.title} | ProDo Reporter`,
+    title: article.seo_title || article.title,
     description: article.seo_description || article.summary || undefined,
     alternates: article.canonical_url ? { canonical: article.canonical_url } : undefined,
     openGraph: {
@@ -46,7 +46,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
     getProfile(),
   ]);
 
-  const journalistName = profile?.journalist_name || 'ProDo Reporter';
+  const journalistName = profile?.journalist_name || profile?.site_name || 'Editorial Archive';
+  const footerText = profile?.footer_text || 'Published independently.';
   const continueReading = recentResponse.data.filter((item) => item.id !== article.id).slice(0, 2);
 
   return (
@@ -216,7 +217,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </main>
       </article>
 
-      <SiteFooter journalistName={journalistName} />
+      <SiteFooter journalistName={journalistName} footerText={footerText} />
     </div>
   );
 }

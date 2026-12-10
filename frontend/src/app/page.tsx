@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Metadata } from 'next';
 import NewsletterForm from '@/components/NewsletterForm';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
@@ -12,11 +11,6 @@ import {
   getCaseFiles,
   getProfile,
 } from '@/lib/server-api';
-
-export const metadata: Metadata = {
-  title: 'ProDo Reporter',
-  description: 'Professional journalist portfolio and publishing platform',
-};
 
 export const dynamic = 'force-dynamic';
 
@@ -39,8 +33,13 @@ export default async function HomePage() {
   const feedArticles = articles.slice(0, 8);
   const featuredCaseFiles = caseFiles.slice(0, 4);
 
-  const journalistName = profile?.journalist_name || 'ProDo Reporter';
+  const journalistName = profile?.journalist_name || profile?.site_name || 'Editorial Archive';
   const positioningLine = profile?.positioning_line || "The byline's permanent home";
+  const headerTagline = profile?.header_tagline || 'Independent Archive & Dispatches';
+  const footerText = profile?.footer_text || 'Published independently.';
+  const caseFilesIntro =
+    profile?.case_files_intro || 'Curated dossiers for sustained investigations and multi-part reporting.';
+  const newsletterHeading = profile?.newsletter_heading || 'Dispatches Newsletter';
   const bio = profile?.bio;
   const newsletterCopy =
     profile?.newsletter_copy || 'Get new investigations and original writing delivered to your inbox.';
@@ -52,6 +51,7 @@ export default async function HomePage() {
       <SiteHeader
         journalistName={journalistName}
         positioningLine={positioningLine}
+        headerTagline={headerTagline}
         activeNav="home"
       />
 
@@ -175,7 +175,7 @@ export default async function HomePage() {
                   Case Files
                 </h2>
                 <p className="font-sans text-sm text-muted mt-1">
-                  Curated dossiers for sustained investigations and multi-part reporting.
+                  {caseFilesIntro}
                 </p>
               </div>
             </div>
@@ -273,7 +273,7 @@ export default async function HomePage() {
             <div className="lg:col-span-5 bg-manila border border-hairline p-6 md:p-8 flex flex-col justify-between">
               <div>
                 <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-accent mb-2">
-                  Dispatches Newsletter
+                  {newsletterHeading}
                 </h2>
                 <p className="font-sans text-sm text-ink mb-5 leading-relaxed">
                   {newsletterCopy}
@@ -285,7 +285,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <SiteFooter journalistName={journalistName} />
+      <SiteFooter journalistName={journalistName} footerText={footerText} />
     </div>
   );
 }

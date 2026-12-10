@@ -14,7 +14,7 @@ import {
 } from '@/lib/server-api';
 
 export const metadata: Metadata = {
-  title: 'Archive | ProDo Reporter',
+  title: 'Archive',
   description: 'Browse published investigations, features, and external writing.',
 };
 
@@ -82,7 +82,8 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
     getProfile(),
   ]);
 
-  const journalistName = profile?.journalist_name || 'ProDo Reporter';
+  const journalistName = profile?.journalist_name || profile?.site_name || 'Editorial Archive';
+  const footerText = profile?.footer_text || 'Published independently.';
   const articles = articlesResponse.data;
   const years = Array.from({ length: 6 }, (_, index) => new Date().getFullYear() - index);
   const hasFilters = Boolean(type || category || publication || year || query);
@@ -319,7 +320,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
         )}
       </main>
 
-      <SiteFooter journalistName={journalistName} />
+      <SiteFooter journalistName={journalistName} footerText={footerText} />
     </div>
   );
 }

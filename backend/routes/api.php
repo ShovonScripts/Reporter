@@ -98,6 +98,7 @@ Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
 
     // Auth routes
     Route::post('auth/logout', [AuthController::class, 'logout']);
+    Route::put('auth/account', [AuthController::class, 'updateAccount']);
     Route::post('auth/two-factor/secret', [AuthController::class, 'generateTwoFactorSecret']);
     Route::post('auth/two-factor', [AuthController::class, 'enableTwoFactor']);
     Route::delete('auth/two-factor', [AuthController::class, 'disableTwoFactor']);

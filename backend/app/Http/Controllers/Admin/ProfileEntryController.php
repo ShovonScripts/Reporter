@@ -12,7 +12,7 @@ class ProfileEntryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = ProfileEntry::orderBy('kind')->orderBy('position');
+        $query = ProfileEntry::with('logoMedia')->orderBy('kind')->orderBy('position');
 
         if ($request->filled('kind')) {
             $query->where('kind', $request->kind);
@@ -34,6 +34,7 @@ class ProfileEntryController extends Controller
             'kind' => ['required', Rule::in(['career', 'education', 'recognition'])],
             'title' => 'required|string|max:255',
             'organisation' => 'nullable|string|max:255',
+            'logo_media_id' => 'nullable|integer|exists:media,id',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'description' => 'nullable|string',
@@ -46,13 +47,14 @@ class ProfileEntryController extends Controller
         $validated['position'] = $request->position ?? $maxPosition + 1;
 
         $entry = ProfileEntry::create($validated);
+        $entry->load('logoMedia');
 
         return response()->json($entry, 201);
     }
 
     public function show(int $id): JsonResponse
     {
-        $entry = ProfileEntry::findOrFail($id);
+        $entry = ProfileEntry::with('logoMedia')->findOrFail($id);
 
         return response()->json($entry);
     }
@@ -65,6 +67,7 @@ class ProfileEntryController extends Controller
             'kind' => ['sometimes', Rule::in(['career', 'education', 'recognition'])],
             'title' => 'sometimes|required|string|max:255',
             'organisation' => 'nullable|string|max:255',
+            'logo_media_id' => 'nullable|integer|exists:media,id',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'description' => 'nullable|string',
@@ -74,6 +77,7 @@ class ProfileEntryController extends Controller
         ]);
 
         $entry->update($validated);
+        $entry->load('logoMedia');
 
         return response()->json($entry);
     }

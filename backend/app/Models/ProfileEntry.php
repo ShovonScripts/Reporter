@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProfileEntry extends Model
 {
@@ -10,6 +11,7 @@ class ProfileEntry extends Model
         'kind',
         'title',
         'organisation',
+        'logo_media_id',
         'start_date',
         'end_date',
         'description',
@@ -19,6 +21,7 @@ class ProfileEntry extends Model
     ];
 
     protected $casts = [
+        'logo_media_id' => 'integer',
         'start_date' => 'date',
         'end_date' => 'date',
         'verified' => 'boolean',
@@ -26,6 +29,11 @@ class ProfileEntry extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function logoMedia(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'logo_media_id');
+    }
 
     public function scopeVerified($query)
     {

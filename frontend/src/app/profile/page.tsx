@@ -33,6 +33,7 @@ interface ProfileEntryItem {
   id: number;
   title: string;
   organisation?: string | null;
+  logo_url?: string | null;
   location?: string | null;
   period_start?: string | null;
   period_end?: string | null;
@@ -161,22 +162,32 @@ export default async function ProfilePage() {
                 return (
                   <article
                     key={entry.id}
-                    className="rounded-2xl border border-hairline bg-white p-6 space-y-2"
+                    className="rounded-2xl border border-hairline bg-white p-6 flex items-start gap-4"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-serif text-lg font-medium text-ink">{entry.title}</h3>
-                      {period && (
-                        <span className="text-xs font-medium text-muted shrink-0">{period}</span>
+                    {entry.logo_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={entry.logo_url}
+                        alt={entry.organisation || entry.title}
+                        className="w-11 h-11 rounded-xl object-contain bg-paper border border-hairline p-1.5 shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-serif text-lg font-medium text-ink">{entry.title}</h3>
+                        {period && (
+                          <span className="text-xs font-medium text-muted shrink-0">{period}</span>
+                        )}
+                      </div>
+                      {(entry.organisation || entry.location) && (
+                        <p className="text-sm text-accent font-medium">
+                          {[entry.organisation, entry.location].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                      {entry.description && (
+                        <p className="text-sm text-muted leading-relaxed pt-1">{entry.description}</p>
                       )}
                     </div>
-                    {(entry.organisation || entry.location) && (
-                      <p className="text-sm text-accent font-medium">
-                        {[entry.organisation, entry.location].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
-                    {entry.description && (
-                      <p className="text-sm text-muted leading-relaxed pt-1">{entry.description}</p>
-                    )}
                   </article>
                 );
               })}
@@ -201,22 +212,32 @@ export default async function ProfilePage() {
                 return (
                   <article
                     key={entry.id}
-                    className="rounded-2xl border border-hairline bg-manila/60 p-6 space-y-2"
+                    className="rounded-2xl border border-hairline bg-manila/60 p-6 flex items-start gap-4"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-serif text-lg font-medium text-ink">{entry.title}</h3>
-                      {period && (
-                        <span className="text-xs font-medium text-muted shrink-0">{period}</span>
+                    {entry.logo_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={entry.logo_url}
+                        alt={entry.organisation || entry.title}
+                        className="w-11 h-11 rounded-xl object-contain bg-paper border border-hairline p-1.5 shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-serif text-lg font-medium text-ink">{entry.title}</h3>
+                        {period && (
+                          <span className="text-xs font-medium text-muted shrink-0">{period}</span>
+                        )}
+                      </div>
+                      {(entry.organisation || entry.location) && (
+                        <p className="text-sm text-accent font-medium">
+                          {[entry.organisation, entry.location].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                      {entry.description && (
+                        <p className="text-sm text-muted leading-relaxed pt-1">{entry.description}</p>
                       )}
                     </div>
-                    {(entry.organisation || entry.location) && (
-                      <p className="text-sm text-accent font-medium">
-                        {[entry.organisation, entry.location].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
-                    {entry.description && (
-                      <p className="text-sm text-muted leading-relaxed pt-1">{entry.description}</p>
-                    )}
                   </article>
                 );
               })}
@@ -239,22 +260,32 @@ export default async function ProfilePage() {
                 return (
                   <article
                     key={entry.id}
-                    className="rounded-2xl border border-hairline bg-white p-6 space-y-2"
+                    className="rounded-2xl border border-hairline bg-white p-6 flex items-start gap-4"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-serif text-lg font-medium text-ink">{entry.title}</h3>
-                      {period && (
-                        <span className="text-xs font-medium text-muted shrink-0">{period}</span>
+                    {entry.logo_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={entry.logo_url}
+                        alt={entry.organisation || entry.title}
+                        className="w-11 h-11 rounded-xl object-contain bg-paper border border-hairline p-1.5 shrink-0"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-serif text-lg font-medium text-ink">{entry.title}</h3>
+                        {period && (
+                          <span className="text-xs font-medium text-muted shrink-0">{period}</span>
+                        )}
+                      </div>
+                      {(entry.organisation || entry.location) && (
+                        <p className="text-sm text-accent font-medium">
+                          {[entry.organisation, entry.location].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
+                      {entry.description && (
+                        <p className="text-sm text-muted leading-relaxed pt-1">{entry.description}</p>
                       )}
                     </div>
-                    {(entry.organisation || entry.location) && (
-                      <p className="text-sm text-accent font-medium">
-                        {[entry.organisation, entry.location].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
-                    {entry.description && (
-                      <p className="text-sm text-muted leading-relaxed pt-1">{entry.description}</p>
-                    )}
                   </article>
                 );
               })}

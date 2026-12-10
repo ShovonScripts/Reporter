@@ -67,13 +67,39 @@ class ProfileController extends Controller
             'seo_robots_txt_extra' => $settings['seo_robots_txt_extra'] ?? '',
             'social_links' => $settings['social_links'] ?? [],
             'contact_details' => $settings['contact_details'] ?? [],
-            'career' => ProfileEntry::verified()->career()->orderBy('position')->get(['id', 'kind', 'title', 'organisation', 'start_date', 'end_date', 'description', 'url', 'position']),
-            'education' => ProfileEntry::verified()->education()->orderBy('position')->get(['id', 'kind', 'title', 'organisation', 'start_date', 'end_date', 'description', 'url', 'position']),
+            'career' => $this->formatEntries(ProfileEntry::verified()->career()),
+            'education' => $this->formatEntries(ProfileEntry::verified()->education()),
             'recognition' => $showAchievements
-                ? ProfileEntry::verified()->recognition()->orderBy('position')->get(['id', 'kind', 'title', 'organisation', 'start_date', 'end_date', 'description', 'url', 'position'])
+                ? $this->formatEntries(ProfileEntry::verified()->recognition())
                 : [],
         ];
 
         return response()->json($profile);
+    }
+
+    private function formatEntries($query): array
+    {
+        return $query
+            ->with('logoMedia')
+            ->orderBy('position')
+            ->get(['id', 'kind', 'title', 'organisation', 'logo_media_id', 'start_date', 'end_date', 'description', 'url', 'position'])
+            ->map(function (ProfileEntry $entry) {
+                $logo = $entry->logoMedia;
+
+                return [
+                    'id' => $entry->id,
+                    'kind' => $entry->kind,
+                    'title' => $entry->title,
+                    'organisation' => $entry->organisation,
+                    'logo_url' => $logo && $logo->canBePublic() ? $logo->url : null,
+                    'start_date' => $entry->start_date,
+                    'end_date' => $entry->end_date,
+                    'description' => $entry->description,
+                    'url' => $entry->url,
+                    'position' => $entry->position,
+                ];
+            })
+            ->values()
+            ->all();
     }
 }

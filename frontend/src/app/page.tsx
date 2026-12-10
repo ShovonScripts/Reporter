@@ -20,6 +20,7 @@ interface ProfileEntryItem {
   id: number;
   title: string;
   organisation?: string | null;
+  logo_url?: string | null;
 }
 
 export default async function HomePage() {
@@ -346,11 +347,21 @@ export default async function HomePage() {
                         </h3>
                         <ul className="space-y-2 text-ink">
                           {careerEntries.slice(0, 3).map((entry) => (
-                            <li key={entry.id}>
-                              <span className="font-medium">{entry.title}</span>
-                              {entry.organisation && (
-                                <span className="text-muted block text-xs">{entry.organisation}</span>
+                            <li key={entry.id} className="flex items-center gap-2.5">
+                              {entry.logo_url && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={entry.logo_url}
+                                  alt={entry.organisation || entry.title}
+                                  className="w-7 h-7 rounded-md object-contain bg-paper border border-hairline p-0.5 shrink-0"
+                                />
                               )}
+                              <div className="min-w-0">
+                                <span className="font-medium block">{entry.title}</span>
+                                {entry.organisation && (
+                                  <span className="text-muted block text-xs">{entry.organisation}</span>
+                                )}
+                              </div>
                             </li>
                           ))}
                         </ul>
@@ -363,11 +374,21 @@ export default async function HomePage() {
                         </h3>
                         <ul className="space-y-2 text-ink">
                           {recognitionEntries.slice(0, 3).map((entry) => (
-                            <li key={entry.id}>
-                              <span className="font-medium">{entry.title}</span>
-                              {entry.organisation && (
-                                <span className="text-muted block text-xs">{entry.organisation}</span>
+                            <li key={entry.id} className="flex items-center gap-2.5">
+                              {entry.logo_url && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={entry.logo_url}
+                                  alt={entry.organisation || entry.title}
+                                  className="w-7 h-7 rounded-md object-contain bg-paper border border-hairline p-0.5 shrink-0"
+                                />
                               )}
+                              <div className="min-w-0">
+                                <span className="font-medium block">{entry.title}</span>
+                                {entry.organisation && (
+                                  <span className="text-muted block text-xs">{entry.organisation}</span>
+                                )}
+                              </div>
                             </li>
                           ))}
                         </ul>

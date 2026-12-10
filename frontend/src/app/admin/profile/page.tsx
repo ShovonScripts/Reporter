@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
+import MediaPickerField, { PickerMediaItem } from '@/components/admin/MediaPickerField';
 
 type Kind = 'career' | 'education' | 'recognition';
 
@@ -12,6 +13,8 @@ interface ProfileEntry {
   kind: Kind;
   title: string;
   organisation: string | null;
+  logo_media_id?: number | null;
+  logo_media?: PickerMediaItem | null;
   start_date: string | null;
   end_date: string | null;
   description: string | null;
@@ -40,6 +43,7 @@ export default function AdminProfilePage() {
     kind: 'career' as Kind,
     title: '',
     organisation: '',
+    logo_media_id: null as number | null,
     start_date: '',
     end_date: '',
     description: '',
@@ -117,6 +121,7 @@ export default function AdminProfilePage() {
       kind: activeKind,
       title: '',
       organisation: '',
+      logo_media_id: null,
       start_date: '',
       end_date: '',
       description: '',
@@ -134,6 +139,7 @@ export default function AdminProfilePage() {
       kind: entry.kind,
       title: entry.title,
       organisation: entry.organisation || '',
+      logo_media_id: entry.logo_media_id ?? null,
       start_date: entry.start_date?.slice(0, 10) || '',
       end_date: entry.end_date?.slice(0, 10) || '',
       description: entry.description || '',
@@ -154,6 +160,7 @@ export default function AdminProfilePage() {
         kind: formData.kind,
         title: formData.title,
         organisation: formData.organisation || undefined,
+        logo_media_id: formData.logo_media_id,
         start_date: formData.start_date || undefined,
         end_date: formData.end_date || undefined,
         description: formData.description || undefined,
@@ -352,8 +359,18 @@ export default function AdminProfilePage() {
                     <tr key={entry.id} className="hover:bg-manila/60 transition-colors">
                       <td className="px-4 py-4 text-sm font-mono text-muted">{entry.position}</td>
                       <td className="px-4 py-4 font-medium max-w-md truncate">{entry.title}</td>
-                      <td className="px-4 py-4 text-sm text-muted max-w-xs truncate">
-                        {entry.organisation || '—'}
+                      <td className="px-4 py-4 text-sm text-muted max-w-xs">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {entry.logo_media?.url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={entry.logo_media.url}
+                              alt={entry.organisation || entry.title}
+                              className="w-7 h-7 rounded-md object-contain bg-paper border border-hairline p-0.5 shrink-0"
+                            />
+                          )}
+                          <span className="truncate">{entry.organisation || '—'}</span>
+                        </div>
                       </td>
                       <td className="px-4 py-4 text-sm">
                         {formatDate(entry.start_date)} – {formatDate(entry.end_date)}
@@ -449,6 +466,12 @@ export default function AdminProfilePage() {
                   maxLength={255}
                 />
               </div>
+              <MediaPickerField
+                label="Company / Organisation Logo"
+                value={formData.logo_media_id}
+                onChange={(id) => setFormData({ ...formData, logo_media_id: id })}
+                initialItems={editing?.logo_media ? [editing.logo_media] : []}
+              />
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium mb-1">Start Date</label>

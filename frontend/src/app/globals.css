@@ -209,7 +209,7 @@
   .input:focus {
     outline: none;
     border-color: var(--color-ink);
-    box-shadow: 0 0 0 3px var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-ink);
   }
 
   .input::placeholder {
@@ -276,6 +276,90 @@
     background-color: var(--color-accent);
     color: white;
     border-color: var(--color-accent);
+  }
+
+  /* Editorial Long-Read Prose */
+  .editorial-prose {
+    font-family: var(--font-serif);
+    color: var(--color-ink);
+    line-height: 1.72;
+  }
+
+  .editorial-prose > * + * {
+    margin-top: 1.35em;
+  }
+
+  .editorial-prose h2 {
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-top: 2.25em;
+    margin-bottom: 0.75em;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .editorial-prose h3 {
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+  }
+
+  .editorial-prose p {
+    max-width: 65ch;
+  }
+
+  .editorial-prose a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .editorial-prose blockquote {
+    border-left: 3px solid var(--color-accent);
+    background-color: var(--color-manila);
+    padding: 1rem 1.25rem;
+    margin: 1.75em 0;
+    font-style: italic;
+    color: var(--color-ink);
+  }
+
+  .editorial-prose ul,
+  .editorial-prose ol {
+    padding-left: 1.5rem;
+    max-width: 65ch;
+  }
+
+  .editorial-prose ul {
+    list-style-type: disc;
+  }
+
+  .editorial-prose ol {
+    list-style-type: decimal;
+  }
+
+  .editorial-prose li + li {
+    margin-top: 0.4rem;
+  }
+
+  .editorial-prose hr {
+    border: 0;
+    border-top: 1px solid var(--color-hairline);
+    margin: 2.25rem 0;
+  }
+
+  .editorial-dropcap > p:first-of-type::first-letter {
+    font-family: var(--font-serif);
+    font-size: 3.6rem;
+    font-weight: 700;
+    float: left;
+    line-height: 0.85;
+    padding-top: 0.1rem;
+    padding-right: 0.6rem;
+    color: var(--color-ink);
   }
 }
 

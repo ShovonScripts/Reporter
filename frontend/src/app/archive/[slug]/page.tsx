@@ -140,7 +140,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <main className="max-w-3xl mx-auto px-4 py-10 md:py-12 article-column">
           {article.body_html ? (
             <div
-              className="font-serif text-ink leading-relaxed space-y-5"
+              className="editorial-prose editorial-dropcap"
               dangerouslySetInnerHTML={{ __html: article.body_html }}
             />
           ) : (

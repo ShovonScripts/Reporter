@@ -127,7 +127,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
                   Overview
                 </h2>
                 <div
-                  className="text-ink leading-relaxed space-y-4"
+                  className="editorial-prose"
                   dangerouslySetInnerHTML={{ __html: caseFile.overview_html }}
                 />
               </section>
@@ -246,7 +246,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
                   Methods Note
                 </h2>
                 <div
-                  className="text-muted leading-relaxed space-y-4"
+                  className="editorial-prose text-muted"
                   dangerouslySetInnerHTML={{ __html: caseFile.methods_html }}
                 />
               </section>
@@ -258,7 +258,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
                   Impact
                 </h2>
                 <div
-                  className="text-ink leading-relaxed space-y-4"
+                  className="editorial-prose"
                   dangerouslySetInnerHTML={{ __html: caseFile.impact_html }}
                 />
               </section>

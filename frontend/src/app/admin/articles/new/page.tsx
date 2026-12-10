@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
+import { ArrowLeft, Save } from 'lucide-react';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 import RichTextEditor from '@/components/admin/RichTextEditor';
-import MediaPickerField from '@/components/admin/MediaPickerField';
+import MediaPickerField, { PickerMediaItem } from '@/components/admin/MediaPickerField';
 
-// HTML form inputs always hand back strings; coerce them to the types the API expects.
 const optionalId = z.preprocess(
   (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
   z.number().int().positive().nullable()
@@ -33,32 +33,51 @@ const idList = z.preprocess(
   z.array(z.number().int().positive())
 );
 
-const articleSchema = z.object({
-  type: z.enum(['external', 'internal']).default('external'),
-  title: z.string().min(1, 'Title is required').max(255),
-  slug: z.string().max(255).optional(),
-  summary: z.string().optional(),
-  body_json: z.string().optional(),
-  body_html: z.string().optional(),
-  status: z.enum(['draft', 'scheduled', 'published', 'archived']).default('draft'),
-  published_at: z.string().optional(),
-  scheduled_for: z.string().optional(),
-  publication_id: optionalId,
-  original_url: z.string().url().optional().or(z.literal('')),
-  archived_url: z.string().url().optional().or(z.literal('')),
-  featured_media_id: optionalId,
-  show_image: z.boolean().default(true),
-  is_featured: z.boolean().default(false),
-  featured_order: optionalPositiveInt,
-  reading_minutes: optionalPositiveInt,
-  seo_title: z.string().max(255).optional(),
-  seo_description: z.string().max(500).optional(),
-  og_media_id: optionalId,
-  canonical_url: z.string().url().optional().or(z.literal('')),
-  category_ids: idList.default([]),
-  tag_ids: idList.default([]),
-  primary_category_id: optionalId,
-});
+const articleSchema = z
+  .object({
+    type: z.enum(['external', 'internal']).default('external'),
+    title: z.string().min(1, 'Title is required').max(255),
+    slug: z.string().max(255).optional(),
+    summary: z.string().optional(),
+    body_json: z.string().optional(),
+    body_html: z.string().optional(),
+    status: z.enum(['draft', 'scheduled', 'published', 'archived']).default('draft'),
+    published_at: z.string().optional(),
+    scheduled_for: z.string().optional(),
+    publication_id: optionalId,
+    original_url: z.string().url('Enter a valid URL').optional().or(z.literal('')),
+    archived_url: z.string().url('Enter a valid URL').optional().or(z.literal('')),
+    featured_media_id: optionalId,
+    show_image: z.boolean().default(true),
+    is_featured: z.boolean().default(false),
+    featured_order: optionalPositiveInt,
+    reading_minutes: optionalPositiveInt,
+    seo_title: z.string().max(255).optional(),
+    seo_description: z.string().max(500).optional(),
+    og_media_id: optionalId,
+    canonical_url: z.string().url('Enter a valid URL').optional().or(z.literal('')),
+    category_ids: idList.default([]),
+    tag_ids: idList.default([]),
+    primary_category_id: optionalId,
+  })
+  .superRefine((data, ctx) => {
+    if (data.type === 'external') {
+      if (!data.publication_id) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Publication is required for external articles',
+          path: ['publication_id'],
+        });
+      }
+      if (!data.original_url) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Original URL is required for external articles',
+          path: ['original_url'],
+        });
+      }
+    }
+  });
 
 type ArticleForm = z.infer<typeof articleSchema>;
 
@@ -67,22 +86,14 @@ interface NamedOption {
   name: string;
 }
 
-interface MediaOption {
-  id: number;
-  path: string;
-  mime: string;
-  alt_text: string | null;
-  rights_confirmed: boolean;
-}
-
 export default function NewArticlePage() {
   const router = useRouter();
   const { notify } = useAdminFeedback();
   const [categories, setCategories] = useState<NamedOption[]>([]);
   const [tags, setTags] = useState<NamedOption[]>([]);
   const [publications, setPublications] = useState<NamedOption[]>([]);
-  const [media, setMedia] = useState<MediaOption[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [media, setMedia] = useState<PickerMediaItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   const {
@@ -90,6 +101,7 @@ export default function NewArticlePage() {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<z.input<typeof articleSchema>, unknown, ArticleForm>({
     resolver: zodResolver(articleSchema),
@@ -105,29 +117,42 @@ export default function NewArticlePage() {
 
   const type = watch('type');
   const status = watch('status');
+  const selectedCategoryIds = (watch('category_ids') as number[] | undefined) ?? [];
+  const selectedTagIds = (watch('tag_ids') as number[] | undefined) ?? [];
+  const seoTitleLen = (watch('seo_title') || '').length;
+  const seoDescLen = (watch('seo_description') || '').length;
 
   useEffect(() => {
-    loadReferenceData();
-  }, []);
+    let active = true;
+    Promise.all([
+      api.adminGetCategories(),
+      api.adminGetTags(),
+      api.adminGetPublications(),
+      api.adminGetMedia({ per_page: 40 }),
+    ])
+      .then(([catsRes, tagsRes, pubsRes, mediaRes]) => {
+        if (!active) return;
+        setCategories(catsRes.data.data || []);
+        setTags(tagsRes.data.data || []);
+        setPublications(pubsRes.data.data || []);
+        setMedia((mediaRes.data.data || []) as PickerMediaItem[]);
+      })
+      .catch((error) => {
+        if (active) notify(getApiErrorMessage(error, 'Failed to load reference data.'), 'error');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [notify]);
 
-  const loadReferenceData = async () => {
-    setLoading(true);
-    try {
-      const [catsRes, tagsRes, pubsRes, mediaRes] = await Promise.all([
-        api.adminGetCategories(),
-        api.adminGetTags(),
-        api.adminGetPublications(),
-        api.adminGetMedia(),
-      ]);
-      setCategories(catsRes.data.data);
-      setTags(tagsRes.data.data);
-      setPublications(pubsRes.data.data);
-      setMedia(mediaRes.data.data);
-    } catch (error) {
-      console.error('Failed to load reference data:', error);
-    } finally {
-      setLoading(false);
-    }
+  const toggleId = (field: 'category_ids' | 'tag_ids', itemId: number, current: number[]) => {
+    const next = current.includes(itemId)
+      ? current.filter((v) => v !== itemId)
+      : [...current, itemId];
+    setValue(field, next, { shouldDirty: true });
   };
 
   const onSubmit = async (data: ArticleForm) => {
@@ -151,10 +176,10 @@ export default function NewArticlePage() {
       };
 
       const response = await api.adminCreateArticle(payload);
+      notify('Article created.', 'success');
       router.push(`/admin/articles/${response.data.id}`);
       router.refresh();
     } catch (error: unknown) {
-      console.error('Failed to create article:', error);
       notify(getApiErrorMessage(error, 'Failed to create article'), 'error');
     } finally {
       setSaving(false);
@@ -162,261 +187,392 @@ export default function NewArticlePage() {
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-muted">Loading...</div>;
+    return (
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="h-12 w-64 rounded-xl skeleton-shimmer" />
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8 h-96 rounded-2xl skeleton-shimmer" />
+          <div className="lg:col-span-4 h-96 rounded-2xl skeleton-shimmer" />
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">New Article</h1>
-          <p className="text-muted mt-1">Create a new article or external publication.</p>
+          <h1 className="font-serif text-3xl font-medium text-ink">New Article</h1>
+          <p className="text-sm text-muted mt-1">
+            Create an external publication link or an original long-form dispatch.
+          </p>
         </div>
-        <Link href="/admin/articles" className="btn btn-secondary">
-          ← Back to Articles
+        <Link href="/admin/articles" className="btn btn-secondary self-start sm:self-auto">
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Articles</span>
         </Link>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Type & Status */}
-        <div className="card p-6 grid gap-4 md:grid-cols-2">
-          <div>
-            <label className="label">Type</label>
-            <select {...register('type')} className="input">
-              <option value="external">External Publication</option>
-              <option value="internal">Original Article</option>
-            </select>
-            {errors.type && <p className="text-red-600 text-sm mt-1">{errors.type.message}</p>}
-          </div>
-
-          <div>
-            <label className="label">Status</label>
-            <select {...register('status')} className="input">
-              <option value="draft">Draft</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-            </select>
-            {errors.status && <p className="text-red-600 text-sm mt-1">{errors.status.message}</p>}
-          </div>
-
-          {/* Scheduled date */}
-          {(status === 'scheduled') && (
-            <div className="md:col-span-2">
-              <label className="label">Scheduled For</label>
-              <input type="datetime-local" {...register('scheduled_for')} className="input" />
-              {errors.scheduled_for && <p className="text-red-600 text-sm mt-1">{errors.scheduled_for.message}</p>}
+      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6 lg:grid-cols-12 items-start">
+        {/* Main Editorial Column */}
+        <div className="lg:col-span-8 space-y-6">
+          <section className="card p-6 space-y-4">
+            <div>
+              <label className="label">Title *</label>
+              <input
+                type="text"
+                {...register('title')}
+                className="input text-lg font-serif"
+                placeholder="Enter article headline"
+              />
+              {errors.title && <p className="text-red-600 text-xs mt-1">{errors.title.message}</p>}
             </div>
+
+            <div>
+              <label className="label">Slug (auto-generated if empty)</label>
+              <input
+                type="text"
+                {...register('slug')}
+                className="input font-mono text-sm"
+                placeholder="auto-generated-from-title"
+              />
+              {errors.slug && <p className="text-red-600 text-xs mt-1">{errors.slug.message}</p>}
+            </div>
+
+            <div>
+              <label className="label">Summary / Standfirst</label>
+              <textarea
+                {...register('summary')}
+                className="input min-h-[100px] font-serif"
+                placeholder="A brief standfirst shown in archive cards and previews..."
+              />
+              {errors.summary && (
+                <p className="text-red-600 text-xs mt-1">{errors.summary.message}</p>
+              )}
+            </div>
+          </section>
+
+          {type === 'external' && (
+            <section className="card p-6 space-y-4 border-accent/40">
+              <h2 className="font-serif text-xl font-medium text-ink">
+                External Publication Details
+              </h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="label">
+                    Publication <span className="text-red-500">*</span>
+                  </label>
+                  <select {...register('publication_id')} className="input">
+                    <option value="">Select publication</option>
+                    {publications.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.publication_id && (
+                    <p className="text-red-600 text-xs mt-1">{errors.publication_id.message}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="label">
+                    Original URL <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="url"
+                    {...register('original_url')}
+                    className="input"
+                    placeholder="https://www.thedailystar.net/..."
+                  />
+                  {errors.original_url && (
+                    <p className="text-red-600 text-xs mt-1">{errors.original_url.message}</p>
+                  )}
+                </div>
+
+                <div className="md:col-span-2">
+                  <label className="label">Archived URL (optional)</label>
+                  <input
+                    type="url"
+                    {...register('archived_url')}
+                    className="input"
+                    placeholder="https://web.archive.org/..."
+                  />
+                  {errors.archived_url && (
+                    <p className="text-red-600 text-xs mt-1">{errors.archived_url.message}</p>
+                  )}
+                </div>
+              </div>
+            </section>
           )}
 
-          {/* Published date */}
-          {(status === 'published') && (
-            <div className="md:col-span-2">
-              <label className="label">Published At</label>
-              <input type="datetime-local" {...register('published_at')} className="input" />
-              {errors.published_at && <p className="text-red-600 text-sm mt-1">{errors.published_at.message}</p>}
-            </div>
+          {type === 'internal' && (
+            <section className="card p-6 space-y-4">
+              <h2 className="font-serif text-xl font-medium text-ink">Article Body</h2>
+              <Controller
+                name="body_html"
+                control={control}
+                render={({ field }) => (
+                  <RichTextEditor
+                    value={field.value ?? ''}
+                    onChange={field.onChange}
+                    placeholder="Write your article content..."
+                  />
+                )}
+              />
+              {errors.body_html && (
+                <p className="text-red-600 text-xs">{errors.body_html.message}</p>
+              )}
+            </section>
           )}
-        </div>
 
-        {/* Title & Slug */}
-        <div className="card p-6 space-y-4">
-          <div>
-            <label className="label">Title</label>
-            <input type="text" {...register('title')} className="input text-xl" placeholder="Enter article title" />
-            {errors.title && <p className="text-red-600 text-sm mt-1">{errors.title.message}</p>}
-          </div>
+          {/* Media */}
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-xl font-medium text-ink">Media &amp; Imagery</h2>
+            <div className="grid gap-5 md:grid-cols-2">
+              <Controller
+                name="featured_media_id"
+                control={control}
+                render={({ field }) => (
+                  <MediaPickerField
+                    label="Featured Image"
+                    value={typeof field.value === 'number' ? field.value : null}
+                    onChange={field.onChange}
+                    initialItems={media}
+                  />
+                )}
+              />
 
-          <div>
-            <label className="label">Slug (auto-generated if empty)</label>
-            <input type="text" {...register('slug')} className="input font-mono" placeholder="auto-generated-from-title" />
-            {errors.slug && <p className="text-red-600 text-sm mt-1">{errors.slug.message}</p>}
-          </div>
-        </div>
+              <Controller
+                name="og_media_id"
+                control={control}
+                render={({ field }) => (
+                  <MediaPickerField
+                    label="Open Graph Image"
+                    value={typeof field.value === 'number' ? field.value : null}
+                    onChange={field.onChange}
+                    initialItems={media}
+                  />
+                )}
+              />
+            </div>
 
-        {/* External Article Fields */}
-        {type === 'external' && (
-          <div className="card p-6 space-y-4 border-accent">
-            <h3 className="font-bold text-accent">External Publication Details</h3>
+            <label className="flex items-center gap-2.5 text-sm text-ink pt-1 cursor-pointer">
+              <input
+                type="checkbox"
+                {...register('show_image')}
+                className="w-4 h-4 rounded border-hairline text-accent focus:ring-accent"
+              />
+              <span>Show featured image in listings and article header</span>
+            </label>
+          </section>
+
+          {/* SEO */}
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-xl font-medium text-ink">Search &amp; SEO</h2>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="label">Publication <span className="text-red-500">*</span></label>
-                <select {...register('publication_id')} className="input">
-                  <option value="">Select publication</option>
-                  {publications.map((p) => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
-                </select>
-                {errors.publication_id && <p className="text-red-600 text-sm mt-1">{errors.publication_id.message}</p>}
-              </div>
-
-              <div>
-                <label className="label">Original URL <span className="text-red-500">*</span></label>
-                <input type="url" {...register('original_url')} className="input" placeholder="https://www.thedailystar.net/..." />
-                {errors.original_url && <p className="text-red-600 text-sm mt-1">{errors.original_url.message}</p>}
-              </div>
-
-              <div>
-                <label className="label">Archived URL (optional)</label>
-                <input type="url" {...register('archived_url')} className="input" placeholder="https://web.archive.org/..." />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Internal Article Content */}
-        {type === 'internal' && (
-          <div className="card p-6 space-y-4">
-            <h3 className="font-bold">Article Content</h3>
-            <Controller
-              name="body_html"
-              control={control}
-              render={({ field }) => (
-                <RichTextEditor
-                  value={field.value ?? ''}
-                  onChange={field.onChange}
-                  placeholder="Write your article content..."
+                <div className="flex items-center justify-between mb-1">
+                  <label className="label mb-0">SEO Title</label>
+                  <span
+                    className={`text-[11px] ${
+                      seoTitleLen > 60 ? 'text-red-600' : 'text-muted'
+                    }`}
+                  >
+                    {seoTitleLen} / 60
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  {...register('seo_title')}
+                  className="input"
+                  placeholder="Override default title for search engines"
+                  maxLength={255}
                 />
-              )}
-            />
-            {errors.body_html && <p className="text-red-600 text-sm">{errors.body_html.message}</p>}
-          </div>
-        )}
+              </div>
 
-        {/* Summary */}
-        <div className="card p-6">
-          <label className="label">Summary / Standfirst</label>
-          <textarea
-            {...register('summary')}
-            className="input min-h-[100px] font-serif"
-            placeholder="A brief description shown in listings and previews..."
-          />
-          {errors.summary && <p className="text-red-600 text-sm mt-1">{errors.summary.message}</p>}
-        </div>
-
-        {/* Taxonomy */}
-        <div className="card p-6 grid gap-4 md:grid-cols-2">
-          <div>
-            <label className="label">Categories</label>
-            <select
-              {...register('category_ids')}
-              multiple
-              className="input min-h-[120px]"
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-            <p className="text-sm text-muted mt-1">Hold Ctrl/Cmd to select multiple. First selected is primary.</p>
-          </div>
-
-          <div>
-            <label className="label">Primary Category</label>
-            <select {...register('primary_category_id')} className="input">
-              <option value="">Auto (first selected above)</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="md:col-span-2">
-            <label className="label">Tags</label>
-            <select
-              {...register('tag_ids')}
-              multiple
-              className="input min-h-[120px]"
-            >
-              {tags.map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Media */}
-        <div className="card p-6 grid gap-4 md:grid-cols-3">
-          <Controller
-            name="featured_media_id"
-            control={control}
-            render={({ field }) => (
-              <MediaPickerField
-                label="Featured Image"
-                value={typeof field.value === 'number' ? field.value : null}
-                onChange={field.onChange}
-                initialItems={media}
-              />
-            )}
-          />
-
-          <Controller
-            name="og_media_id"
-            control={control}
-            render={({ field }) => (
-              <MediaPickerField
-                label="Open Graph Image"
-                value={typeof field.value === 'number' ? field.value : null}
-                onChange={field.onChange}
-                initialItems={media}
-              />
-            )}
-          />
-
-          <div className="flex items-end">
-            <label className="flex items-center gap-2 w-full">
-              <input type="checkbox" {...register('show_image')} className="w-4 h-4 border-hairline rounded-none text-accent focus:ring-accent" />
-              Show featured image
-            </label>
-          </div>
-        </div>
-
-        {/* Featured */}
-        <div className="card p-6 grid gap-4 md:grid-cols-2">
-          <div className="flex items-center gap-2">
-            <input type="checkbox" {...register('is_featured')} id="is_featured" className="w-4 h-4 border-hairline rounded-none text-accent focus:ring-accent" />
-            <label htmlFor="is_featured" className="font-medium">Feature on homepage</label>
-          </div>
-
-          <div>
-            <label className="label">Featured Order</label>
-            <input type="number" {...register('featured_order')} className="input" min="0" placeholder="0" />
-          </div>
-        </div>
-
-        {/* SEO */}
-        <div className="card p-6 space-y-4">
-          <h3 className="font-bold">SEO</h3>
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="label">SEO Title</label>
-              <input type="text" {...register('seo_title')} className="input" placeholder="Override default title for search engines" maxLength={255} />
+              <div>
+                <label className="label">Canonical URL</label>
+                <input
+                  type="url"
+                  {...register('canonical_url')}
+                  className="input"
+                  placeholder="https://..."
+                />
+                {errors.canonical_url && (
+                  <p className="text-red-600 text-xs mt-1">{errors.canonical_url.message}</p>
+                )}
+              </div>
             </div>
+
             <div>
-              <label className="label">Canonical URL</label>
-              <input type="url" {...register('canonical_url')} className="input" placeholder="If published elsewhere" />
+              <div className="flex items-center justify-between mb-1">
+                <label className="label mb-0">SEO Description</label>
+                <span
+                  className={`text-[11px] ${
+                    seoDescLen > 160 ? 'text-red-600' : 'text-muted'
+                  }`}
+                >
+                  {seoDescLen} / 160
+                </span>
+              </div>
+              <textarea
+                {...register('seo_description')}
+                className="input min-h-[80px]"
+                maxLength={500}
+                placeholder="Meta description for search engines"
+              />
             </div>
-          </div>
-          <div>
-            <label className="label">SEO Description</label>
-            <textarea {...register('seo_description')} className="input min-h-[80px]" maxLength={500} placeholder="Meta description for search engines" />
-          </div>
+          </section>
         </div>
 
-        {/* Reading minutes */}
-        <div className="card p-6">
-          <label className="label">Reading Time (minutes, auto-calculated if empty)</label>
-          <input type="number" {...register('reading_minutes')} className="input w-24" min="1" />
-        </div>
+        {/* Sidebar Controls */}
+        <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-lg font-medium text-ink">Publishing</h2>
 
-        {/* Actions */}
-        <div className="flex items-center justify-end gap-4 border-t border-hairline pt-6">
-          <Link href="/admin/articles" className="btn btn-secondary">
-            Cancel
-          </Link>
-          <button type="submit" disabled={saving} className="btn btn-primary">
-            {saving ? 'Creating...' : 'Create Article'}
-          </button>
-        </div>
+            <div>
+              <label className="label">Article Type</label>
+              <select {...register('type')} className="input">
+                <option value="external">External Publication</option>
+                <option value="internal">Original Article</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="label">Status</label>
+              <select {...register('status')} className="input">
+                <option value="draft">Draft</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+
+            {status === 'scheduled' && (
+              <div>
+                <label className="label">Scheduled For</label>
+                <input type="datetime-local" {...register('scheduled_for')} className="input" />
+              </div>
+            )}
+
+            {status === 'published' && (
+              <div>
+                <label className="label">Published At</label>
+                <input type="datetime-local" {...register('published_at')} className="input" />
+              </div>
+            )}
+
+            <div>
+              <label className="label">Reading Time (minutes)</label>
+              <input
+                type="number"
+                {...register('reading_minutes')}
+                className="input"
+                min="1"
+                placeholder="Auto-calculated if empty"
+              />
+            </div>
+
+            <div className="pt-2 border-t border-hairline space-y-3">
+              <label className="flex items-center gap-2.5 text-sm text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  {...register('is_featured')}
+                  className="w-4 h-4 rounded border-hairline text-accent focus:ring-accent"
+                />
+                <span>Feature on homepage</span>
+              </label>
+
+              <div>
+                <label className="label">Featured Order</label>
+                <input
+                  type="number"
+                  {...register('featured_order')}
+                  className="input"
+                  min="0"
+                  placeholder="0"
+                />
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-hairline flex flex-col gap-2">
+              <button type="submit" disabled={saving} className="btn btn-primary w-full">
+                <Save className="w-4 h-4" />
+                <span>{saving ? 'Creating...' : 'Create Article'}</span>
+              </button>
+              <Link href="/admin/articles" className="btn btn-secondary w-full text-center">
+                Cancel
+              </Link>
+            </div>
+          </section>
+
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-lg font-medium text-ink">Taxonomy</h2>
+
+            <div>
+              <label className="label">Categories</label>
+              <div className="flex flex-wrap gap-2">
+                {categories.map((c) => {
+                  const active = selectedCategoryIds.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleId('category_ids', c.id, selectedCategoryIds)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-ink text-paper border-ink'
+                          : 'bg-paper text-ink border-hairline hover:bg-manila'
+                      }`}
+                    >
+                      {c.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {selectedCategoryIds.length > 0 && (
+              <div>
+                <label className="label">Primary Category</label>
+                <select {...register('primary_category_id')} className="input">
+                  <option value="">Auto (first selected)</option>
+                  {categories
+                    .filter((c) => selectedCategoryIds.includes(c.id))
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
+
+            <div>
+              <label className="label">Tags</label>
+              <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto pr-1">
+                {tags.map((t) => {
+                  const active = selectedTagIds.includes(t.id);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => toggleId('tag_ids', t.id, selectedTagIds)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-accent text-white border-accent'
+                          : 'bg-paper text-muted border-hairline hover:text-ink hover:bg-manila'
+                      }`}
+                    >
+                      {t.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        </aside>
       </form>
     </div>
   );

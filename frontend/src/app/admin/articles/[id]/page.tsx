@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { ArrowLeft, ExternalLink, Save, Send, Trash2 } from 'lucide-react';
+import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 import RichTextEditor from '@/components/admin/RichTextEditor';
-import MediaPickerField from '@/components/admin/MediaPickerField';
+import MediaPickerField, { PickerMediaItem } from '@/components/admin/MediaPickerField';
 
 interface ArticleRecord {
   id: number;
@@ -23,6 +24,8 @@ interface ArticleRecord {
   archived_url: string | null;
   featured_media_id: number | null;
   og_media_id: number | null;
+  featured_media?: PickerMediaItem | null;
+  og_media?: PickerMediaItem | null;
   show_image: boolean;
   is_featured: boolean;
   featured_order: number | null;
@@ -34,7 +37,10 @@ interface ArticleRecord {
   tags: { id: number }[];
 }
 
-type EditableField = Exclude<keyof ArticleRecord, 'id' | 'categories' | 'tags'>;
+type EditableField = Exclude<
+  keyof ArticleRecord,
+  'id' | 'categories' | 'tags' | 'featured_media' | 'og_media'
+>;
 
 function toDatetimeLocal(value: string | null): string {
   if (!value) return '';
@@ -44,10 +50,17 @@ function toDatetimeLocal(value: string | null): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+const statusPillClass: Record<ArticleRecord['status'], string> = {
+  published: 'status-success',
+  scheduled: 'status-info',
+  draft: 'status-warning',
+  archived: 'status-neutral',
+};
+
 export default function EditArticlePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { confirmAction } = useAdminFeedback();
+  const { notify, confirmAction } = useAdminFeedback();
   const id = Number(params.id);
 
   const [article, setArticle] = useState<ArticleRecord | null>(null);
@@ -58,7 +71,6 @@ export default function EditArticlePage() {
   const [tagIds, setTagIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     if (!Number.isInteger(id) || id <= 0) {
@@ -66,6 +78,7 @@ export default function EditArticlePage() {
       return;
     }
 
+    let active = true;
     Promise.all([
       api.adminGetArticle(id),
       api.adminGetCategories(),
@@ -73,30 +86,48 @@ export default function EditArticlePage() {
       api.adminGetPublications(),
     ])
       .then(([articleRes, catsRes, tagsRes, pubsRes]) => {
+        if (!active) return;
         const data: ArticleRecord = articleRes.data;
         setArticle(data);
         setCategoryIds(data.categories?.map((c) => c.id) ?? []);
         setTagIds(data.tags?.map((t) => t.id) ?? []);
-        setCategories(catsRes.data.data);
-        setTags(tagsRes.data.data);
-        setPublications(pubsRes.data.data);
+        setCategories(catsRes.data.data || []);
+        setTags(tagsRes.data.data || []);
+        setPublications(pubsRes.data.data || []);
       })
       .catch((error) => {
-        console.error('Failed to load article:', error);
-        setMessage({ type: 'error', text: 'Failed to load article.' });
+        if (active) notify(getApiErrorMessage(error, 'Failed to load article.'), 'error');
       })
-      .finally(() => setLoading(false));
-  }, [id, router]);
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id, router, notify]);
 
   const setField = <K extends EditableField>(key: K, value: ArticleRecord[K]) => {
     setArticle((prev) => (prev ? { ...prev, [key]: value } : prev));
   };
 
+  const toggleTaxonomy = (
+    setter: React.Dispatch<React.SetStateAction<number[]>>,
+    itemId: number
+  ) => {
+    setter((prev) =>
+      prev.includes(itemId) ? prev.filter((v) => v !== itemId) : [...prev, itemId]
+    );
+  };
+
   const handleSave = async () => {
     if (!article) return;
-    setSaving(true);
-    setMessage(null);
+    if (!article.title.trim()) {
+      notify('Title is required.', 'error');
+      return;
+    }
 
+    setSaving(true);
     try {
       const payload = {
         type: article.type,
@@ -125,10 +156,9 @@ export default function EditArticlePage() {
 
       const response = await api.adminUpdateArticle(id, payload);
       setArticle(response.data);
-      setMessage({ type: 'success', text: 'Article saved.' });
+      notify('Article saved.', 'success');
     } catch (error) {
-      console.error('Failed to save article:', error);
-      setMessage({ type: 'error', text: 'Failed to save article. Please check the form.' });
+      notify(getApiErrorMessage(error, 'Failed to save article. Please check the form.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -139,10 +169,9 @@ export default function EditArticlePage() {
     try {
       const response = await api.adminPublishArticle(id);
       setArticle(response.data);
-      setMessage({ type: 'success', text: 'Article published.' });
+      notify('Article published.', 'success');
     } catch (error) {
-      console.error('Failed to publish article:', error);
-      setMessage({ type: 'error', text: 'Failed to publish article.' });
+      notify(getApiErrorMessage(error, 'Failed to publish article.'), 'error');
     } finally {
       setSaving(false);
     }
@@ -159,263 +188,427 @@ export default function EditArticlePage() {
     setSaving(true);
     try {
       await api.adminDeleteArticle(id);
+      notify('Article deleted.', 'success');
       router.push('/admin/articles');
       router.refresh();
     } catch (error) {
-      console.error('Failed to delete article:', error);
-      setMessage({ type: 'error', text: 'Failed to delete article.' });
+      notify(getApiErrorMessage(error, 'Failed to delete article.'), 'error');
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="p-8 text-center text-muted">Loading...</div>;
+    return (
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="h-12 w-64 rounded-xl skeleton-shimmer" />
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="lg:col-span-8 h-96 rounded-2xl skeleton-shimmer" />
+          <div className="lg:col-span-4 h-96 rounded-2xl skeleton-shimmer" />
+        </div>
+      </div>
+    );
   }
 
   if (!article) {
-    return <div className="p-8 text-center text-muted">Article not found.</div>;
+    return (
+      <div className="max-w-xl mx-auto card p-10 text-center space-y-4">
+        <h1 className="font-serif text-2xl font-medium text-ink">Article not found</h1>
+        <p className="text-sm text-muted">
+          The requested article could not be loaded or may have been deleted.
+        </p>
+        <Link href="/admin/articles" className="btn btn-secondary inline-flex">
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Articles</span>
+        </Link>
+      </div>
+    );
   }
 
+  const seoTitleLen = (article.seo_title || '').length;
+  const seoDescLen = (article.seo_description || '').length;
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="max-w-6xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold">Edit Article</h1>
-          <p className="text-muted mt-1">Update content, metadata, and publishing state.</p>
+          <div className="flex items-center gap-3">
+            <h1 className="font-serif text-3xl font-medium text-ink">Edit Article</h1>
+            <span className={`status-pill ${statusPillClass[article.status]}`}>
+              {article.status}
+            </span>
+          </div>
+          <p className="text-sm text-muted mt-1">
+            Update content, metadata, taxonomy, and publishing state.
+          </p>
         </div>
-        <div className="flex gap-2">
+
+        <div className="flex flex-wrap items-center gap-2">
           <Link href="/admin/articles" className="btn btn-secondary">
-            ← Back
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
           </Link>
-          {article.status !== 'published' && article.type === 'internal' && (
+          {article.status === 'published' && (
+            <Link
+              href={`/archive/${article.slug}`}
+              target="_blank"
+              className="btn btn-secondary"
+            >
+              <span>View live</span>
+              <ExternalLink className="w-4 h-4" />
+            </Link>
+          )}
+          {article.status !== 'published' && (
             <button onClick={handlePublish} disabled={saving} className="btn btn-accent">
-              Publish
+              <Send className="w-4 h-4" />
+              <span>Publish</span>
             </button>
           )}
-          <button onClick={handleDelete} disabled={saving} className="btn btn-secondary text-red-600">
-            Delete
+          <button
+            onClick={handleDelete}
+            disabled={saving}
+            className="btn btn-secondary text-red-600 dark:text-red-400 hover:bg-red-500/10"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Delete</span>
           </button>
         </div>
       </div>
 
-      {message && (
-        <div className={`p-4 border ${message.type === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-          {message.text}
-        </div>
-      )}
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        {/* Main Content Column */}
+        <div className="lg:col-span-8 space-y-6">
+          <section className="card p-6 space-y-4">
+            <div>
+              <label className="label">Title *</label>
+              <input
+                className="input text-lg font-serif"
+                value={article.title}
+                onChange={(e) => setField('title', e.target.value)}
+              />
+            </div>
 
-      <section className="card p-6 grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="label">Type</label>
-          <select
-            className="input"
-            value={article.type}
-            onChange={(e) => setField('type', e.target.value as ArticleRecord['type'])}
-          >
-            <option value="external">External Publication</option>
-            <option value="internal">Original Article</option>
-          </select>
+            <div>
+              <label className="label">Slug</label>
+              <input
+                className="input font-mono text-sm"
+                value={article.slug}
+                onChange={(e) => setField('slug', e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="label">Summary / Standfirst</label>
+              <textarea
+                className="input min-h-[110px] font-serif"
+                value={article.summary ?? ''}
+                onChange={(e) => setField('summary', e.target.value)}
+              />
+            </div>
+          </section>
+
+          {article.type === 'external' && (
+            <section className="card p-6 space-y-4 border-accent/40">
+              <h2 className="font-serif text-xl font-medium text-ink">
+                External Publication Details
+              </h2>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <label className="label">Publication</label>
+                  <select
+                    className="input"
+                    value={article.publication_id ?? ''}
+                    onChange={(e) =>
+                      setField('publication_id', e.target.value ? Number(e.target.value) : null)
+                    }
+                  >
+                    <option value="">Select publication</option>
+                    {publications.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label">Original URL</label>
+                  <input
+                    className="input"
+                    type="url"
+                    value={article.original_url ?? ''}
+                    onChange={(e) => setField('original_url', e.target.value)}
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="label">Archived URL</label>
+                  <input
+                    className="input"
+                    type="url"
+                    value={article.archived_url ?? ''}
+                    onChange={(e) => setField('archived_url', e.target.value)}
+                  />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {article.type === 'internal' && (
+            <section className="card p-6 space-y-4">
+              <h2 className="font-serif text-xl font-medium text-ink">Article Body</h2>
+              <RichTextEditor
+                value={article.body_html ?? ''}
+                onChange={(html) => setField('body_html', html)}
+              />
+            </section>
+          )}
+
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-xl font-medium text-ink">Media &amp; Imagery</h2>
+            <div className="grid gap-5 md:grid-cols-2">
+              <MediaPickerField
+                label="Featured Image"
+                value={article.featured_media_id}
+                onChange={(mediaId) => setField('featured_media_id', mediaId)}
+                initialItems={article.featured_media ? [article.featured_media] : []}
+              />
+              <MediaPickerField
+                label="Open Graph Image"
+                value={article.og_media_id}
+                onChange={(mediaId) => setField('og_media_id', mediaId)}
+                initialItems={article.og_media ? [article.og_media] : []}
+              />
+            </div>
+
+            <label className="flex items-center gap-2.5 text-sm text-ink pt-1 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={article.show_image}
+                onChange={(e) => setField('show_image', e.target.checked)}
+                className="w-4 h-4 rounded border-hairline text-accent focus:ring-accent"
+              />
+              <span>Show featured image in listings and article header</span>
+            </label>
+          </section>
+
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-xl font-medium text-ink">Search &amp; SEO</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="label mb-0">SEO Title</label>
+                  <span
+                    className={`text-[11px] ${
+                      seoTitleLen > 60 ? 'text-red-600' : 'text-muted'
+                    }`}
+                  >
+                    {seoTitleLen} / 60
+                  </span>
+                </div>
+                <input
+                  className="input"
+                  maxLength={255}
+                  value={article.seo_title ?? ''}
+                  onChange={(e) => setField('seo_title', e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="label">Canonical URL</label>
+                <input
+                  className="input"
+                  type="url"
+                  value={article.canonical_url ?? ''}
+                  onChange={(e) => setField('canonical_url', e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="label mb-0">SEO Description</label>
+                <span
+                  className={`text-[11px] ${
+                    seoDescLen > 160 ? 'text-red-600' : 'text-muted'
+                  }`}
+                >
+                  {seoDescLen} / 160
+                </span>
+              </div>
+              <textarea
+                className="input min-h-[80px]"
+                maxLength={500}
+                value={article.seo_description ?? ''}
+                onChange={(e) => setField('seo_description', e.target.value)}
+              />
+            </div>
+          </section>
         </div>
 
-        <div>
-          <label className="label">Status</label>
-          <select
-            className="input"
-            value={article.status}
-            onChange={(e) => setField('status', e.target.value as ArticleRecord['status'])}
-          >
-            <option value="draft">Draft</option>
-            <option value="scheduled">Scheduled</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-          </select>
-        </div>
+        {/* Sidebar Controls */}
+        <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-lg font-medium text-ink">Publishing</h2>
 
-        <div className="md:col-span-2">
-          <label className="label">Title</label>
-          <input
-            className="input text-xl"
-            value={article.title}
-            onChange={(e) => setField('title', e.target.value)}
-          />
-        </div>
+            <div>
+              <label className="label">Article Type</label>
+              <select
+                className="input"
+                value={article.type}
+                onChange={(e) => setField('type', e.target.value as ArticleRecord['type'])}
+              >
+                <option value="external">External Publication</option>
+                <option value="internal">Original Article</option>
+              </select>
+            </div>
 
-        <div className="md:col-span-2">
-          <label className="label">Slug</label>
-          <input
-            className="input font-mono"
-            value={article.slug}
-            onChange={(e) => setField('slug', e.target.value)}
-          />
-        </div>
+            <div>
+              <label className="label">Status</label>
+              <select
+                className="input"
+                value={article.status}
+                onChange={(e) => setField('status', e.target.value as ArticleRecord['status'])}
+              >
+                <option value="draft">Draft</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
 
-        <div className="md:col-span-2">
-          <label className="label">Summary / Standfirst</label>
-          <textarea
-            className="input min-h-[100px] font-serif"
-            value={article.summary ?? ''}
-            onChange={(e) => setField('summary', e.target.value)}
-          />
-        </div>
-      </section>
+            <div>
+              <label className="label">Published At</label>
+              <input
+                type="datetime-local"
+                className="input"
+                value={toDatetimeLocal(article.published_at)}
+                onChange={(e) =>
+                  setField(
+                    'published_at',
+                    e.target.value ? new Date(e.target.value).toISOString() : null
+                  )
+                }
+              />
+            </div>
 
-      {article.type === 'external' && (
-        <section className="card p-6 grid gap-4 md:grid-cols-2 border-accent">
-          <div>
-            <label className="label">Publication</label>
-            <select
-              className="input"
-              value={article.publication_id ?? ''}
-              onChange={(e) => setField('publication_id', e.target.value ? Number(e.target.value) : null)}
-            >
-              <option value="">Select publication</option>
-              {publications.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label">Original URL</label>
-            <input
-              className="input"
-              type="url"
-              value={article.original_url ?? ''}
-              onChange={(e) => setField('original_url', e.target.value)}
-            />
-          </div>
-          <div className="md:col-span-2">
-            <label className="label">Archived URL</label>
-            <input
-              className="input"
-              type="url"
-              value={article.archived_url ?? ''}
-              onChange={(e) => setField('archived_url', e.target.value)}
-            />
-          </div>
-        </section>
-      )}
+            {article.status === 'scheduled' && (
+              <div>
+                <label className="label">Scheduled For</label>
+                <input
+                  type="datetime-local"
+                  className="input"
+                  value={toDatetimeLocal(article.scheduled_for)}
+                  onChange={(e) =>
+                    setField(
+                      'scheduled_for',
+                      e.target.value ? new Date(e.target.value).toISOString() : null
+                    )
+                  }
+                />
+              </div>
+            )}
 
-      {article.type === 'internal' && (
-        <section className="card p-6 space-y-4">
-          <h3 className="font-bold">Article Content</h3>
-          <RichTextEditor
-            value={article.body_html ?? ''}
-            onChange={(html) => setField('body_html', html)}
-          />
-        </section>
-      )}
+            <div>
+              <label className="label">Reading Time (minutes)</label>
+              <input
+                type="number"
+                min="1"
+                className="input"
+                value={article.reading_minutes ?? ''}
+                onChange={(e) =>
+                  setField('reading_minutes', e.target.value ? Number(e.target.value) : null)
+                }
+              />
+            </div>
 
-      <section className="card p-6 grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="label">Categories</label>
-          <select
-            multiple
-            className="input min-h-[120px]"
-            value={categoryIds.map(String)}
-            onChange={(e) => setCategoryIds(Array.from(e.target.selectedOptions, (o) => Number(o.value)))}
-          >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label">Tags</label>
-          <select
-            multiple
-            className="input min-h-[120px]"
-            value={tagIds.map(String)}
-            onChange={(e) => setTagIds(Array.from(e.target.selectedOptions, (o) => Number(o.value)))}
-          >
-            {tags.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label">Published At</label>
-          <input
-            type="datetime-local"
-            className="input"
-            value={toDatetimeLocal(article.published_at)}
-            onChange={(e) => setField('published_at', e.target.value ? new Date(e.target.value).toISOString() : null)}
-          />
-        </div>
-        <div>
-          <label className="label">Scheduled For</label>
-          <input
-            type="datetime-local"
-            className="input"
-            value={toDatetimeLocal(article.scheduled_for)}
-            onChange={(e) => setField('scheduled_for', e.target.value ? new Date(e.target.value).toISOString() : null)}
-          />
-        </div>
-      </section>
+            <div className="pt-2 border-t border-hairline space-y-3">
+              <label className="flex items-center gap-2.5 text-sm text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={article.is_featured}
+                  onChange={(e) => setField('is_featured', e.target.checked)}
+                  className="w-4 h-4 rounded border-hairline text-accent focus:ring-accent"
+                />
+                <span>Feature on homepage</span>
+              </label>
 
-      <section className="card p-6 grid gap-4 md:grid-cols-2">
-        <MediaPickerField
-          label="Featured Image"
-          value={article.featured_media_id}
-          onChange={(mediaId) => setField('featured_media_id', mediaId)}
-        />
-        <MediaPickerField
-          label="Open Graph Image"
-          value={article.og_media_id}
-          onChange={(mediaId) => setField('og_media_id', mediaId)}
-        />
-      </section>
+              <div>
+                <label className="label">Featured Order</label>
+                <input
+                  type="number"
+                  min="0"
+                  className="input"
+                  value={article.featured_order ?? ''}
+                  onChange={(e) =>
+                    setField('featured_order', e.target.value ? Number(e.target.value) : null)
+                  }
+                />
+              </div>
+            </div>
 
-      <section className="card p-6 grid gap-4 md:grid-cols-2">
-        <div>
-          <label className="label">SEO Title</label>
-          <input
-            className="input"
-            maxLength={255}
-            value={article.seo_title ?? ''}
-            onChange={(e) => setField('seo_title', e.target.value)}
-          />
-        </div>
-        <div>
-          <label className="label">Canonical URL</label>
-          <input
-            className="input"
-            type="url"
-            value={article.canonical_url ?? ''}
-            onChange={(e) => setField('canonical_url', e.target.value)}
-          />
-        </div>
-        <div className="md:col-span-2">
-          <label className="label">SEO Description</label>
-          <textarea
-            className="input min-h-[80px]"
-            maxLength={500}
-            value={article.seo_description ?? ''}
-            onChange={(e) => setField('seo_description', e.target.value)}
-          />
-        </div>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={article.show_image}
-            onChange={(e) => setField('show_image', e.target.checked)}
-          />
-          Show featured image
-        </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={article.is_featured}
-            onChange={(e) => setField('is_featured', e.target.checked)}
-          />
-          Feature on homepage
-        </label>
-      </section>
+            <div className="pt-3 border-t border-hairline flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="btn btn-primary w-full"
+              >
+                <Save className="w-4 h-4" />
+                <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+              </button>
+              <Link href="/admin/articles" className="btn btn-secondary w-full text-center">
+                Cancel
+              </Link>
+            </div>
+          </section>
 
-      <div className="flex items-center justify-end gap-4 border-t border-hairline pt-6">
-        <Link href="/admin/articles" className="btn btn-secondary">Cancel</Link>
-        <button onClick={handleSave} disabled={saving} className="btn btn-primary">
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
+          <section className="card p-6 space-y-4">
+            <h2 className="font-serif text-lg font-medium text-ink">Taxonomy</h2>
+
+            <div>
+              <label className="label">Categories</label>
+              <div className="flex flex-wrap gap-2">
+                {categories.map((c) => {
+                  const active = categoryIds.includes(c.id);
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleTaxonomy(setCategoryIds, c.id)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-ink text-paper border-ink'
+                          : 'bg-paper text-ink border-hairline hover:bg-manila'
+                      }`}
+                    >
+                      {c.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <label className="label">Tags</label>
+              <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto pr-1">
+                {tags.map((t) => {
+                  const active = tagIds.includes(t.id);
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => toggleTaxonomy(setTagIds, t.id)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                        active
+                          ? 'bg-accent text-white border-accent'
+                          : 'bg-paper text-muted border-hairline hover:text-ink hover:bg-manila'
+                      }`}
+                    >
+                      {t.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
   );

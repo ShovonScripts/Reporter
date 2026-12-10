@@ -48,6 +48,31 @@ export default function SiteFooter({
           </Link>
         </nav>
       </div>
+
+      <div className="border-t border-hairline/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-xs text-muted flex flex-wrap items-center justify-between gap-2">
+          <p>
+            Crafted by{' '}
+            <a
+              href="https://prodo.top"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink hover:text-accent transition-colors"
+            >
+              Prodo
+            </a>{' '}
+            with{' '}
+            <a
+              href="https://www.facebook.com/shovon.5271"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-ink hover:text-accent transition-colors"
+            >
+              Shovon
+            </a>
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }

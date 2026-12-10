@@ -366,4 +366,23 @@ html.dark .bg-white\/50 {
   .font-mono {
     font-family: var(--font-mono);
   }
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--bg-manila) 25%,
+      var(--border-hairline) 50%,
+      var(--bg-manila) 75%
+    );
+    background-size: 200% 100%;
+    animation: editorial-shimmer 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@keyframes editorial-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }

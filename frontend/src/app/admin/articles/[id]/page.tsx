@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 import RichTextEditor from '@/components/admin/RichTextEditor';
+import MediaPickerField from '@/components/admin/MediaPickerField';
 
 interface ArticleRecord {
   id: number;
@@ -349,6 +350,19 @@ export default function EditArticlePage() {
             onChange={(e) => setField('scheduled_for', e.target.value ? new Date(e.target.value).toISOString() : null)}
           />
         </div>
+      </section>
+
+      <section className="card p-6 grid gap-4 md:grid-cols-2">
+        <MediaPickerField
+          label="Featured Image"
+          value={article.featured_media_id}
+          onChange={(mediaId) => setField('featured_media_id', mediaId)}
+        />
+        <MediaPickerField
+          label="Open Graph Image"
+          value={article.og_media_id}
+          onChange={(mediaId) => setField('og_media_id', mediaId)}
+        />
       </section>
 
       <section className="card p-6 grid gap-4 md:grid-cols-2">

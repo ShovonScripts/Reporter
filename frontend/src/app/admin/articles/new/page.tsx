@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 import RichTextEditor from '@/components/admin/RichTextEditor';
+import MediaPickerField from '@/components/admin/MediaPickerField';
 
 // HTML form inputs always hand back strings; coerce them to the types the API expects.
 const optionalId = z.preprocess(
@@ -335,25 +336,31 @@ export default function NewArticlePage() {
 
         {/* Media */}
         <div className="card p-6 grid gap-4 md:grid-cols-3">
-          <div>
-            <label className="label">Featured Image</label>
-            <select {...register('featured_media_id')} className="input">
-              <option value="">None</option>
-              {media.filter((m) => m.mime.startsWith('image/') && m.rights_confirmed).map((m) => (
-                <option key={m.id} value={m.id}>{m.alt_text || m.path}</option>
-              ))}
-            </select>
-          </div>
+          <Controller
+            name="featured_media_id"
+            control={control}
+            render={({ field }) => (
+              <MediaPickerField
+                label="Featured Image"
+                value={typeof field.value === 'number' ? field.value : null}
+                onChange={field.onChange}
+                initialItems={media}
+              />
+            )}
+          />
 
-          <div>
-            <label className="label">Open Graph Image</label>
-            <select {...register('og_media_id')} className="input">
-              <option value="">None</option>
-              {media.filter((m) => m.mime.startsWith('image/') && m.rights_confirmed).map((m) => (
-                <option key={m.id} value={m.id}>{m.alt_text || m.path}</option>
-              ))}
-            </select>
-          </div>
+          <Controller
+            name="og_media_id"
+            control={control}
+            render={({ field }) => (
+              <MediaPickerField
+                label="Open Graph Image"
+                value={typeof field.value === 'number' ? field.value : null}
+                onChange={field.onChange}
+                initialItems={media}
+              />
+            )}
+          />
 
           <div className="flex items-end">
             <label className="flex items-center gap-2 w-full">

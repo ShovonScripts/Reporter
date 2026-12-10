@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-// This middleware checks for admin authentication
+// This proxy checks for admin authentication
 // The actual auth is handled by Laravel Sanctum cookies
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Admin routes that require authentication

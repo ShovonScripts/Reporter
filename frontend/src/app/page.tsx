@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import NewsletterForm from '@/components/NewsletterForm';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
@@ -29,17 +30,18 @@ export default async function HomePage() {
 
   const articles = articlesResponse.data;
   const leadArticle = articles[0] ?? null;
-  const selectedArticles = articles.slice(1, 5);
+  const selectedArticles = articles.slice(1, 4);
   const feedArticles = articles.slice(0, 8);
   const featuredCaseFiles = caseFiles.slice(0, 4);
 
   const journalistName = profile?.journalist_name || profile?.site_name || 'Editorial Archive';
-  const positioningLine = profile?.positioning_line || "The byline's permanent home";
-  const headerTagline = profile?.header_tagline || 'Independent Archive & Dispatches';
+  const positioningLine =
+    profile?.positioning_line || 'Independent investigations, long-form reporting, and public-interest dispatches.';
+  const headerTagline = profile?.header_tagline || 'Independent Archive';
   const footerText = profile?.footer_text || 'Published independently.';
   const caseFilesIntro =
     profile?.case_files_intro || 'Curated dossiers for sustained investigations and multi-part reporting.';
-  const newsletterHeading = profile?.newsletter_heading || 'Dispatches Newsletter';
+  const newsletterHeading = profile?.newsletter_heading || 'Dispatches newsletter';
   const bio = profile?.bio;
   const newsletterCopy =
     profile?.newsletter_copy || 'Get new investigations and original writing delivered to your inbox.';
@@ -47,7 +49,7 @@ export default async function HomePage() {
   const recognitionEntries = (profile?.recognition || []) as ProfileEntryItem[];
 
   return (
-    <div className="min-h-screen bg-paper text-ink font-serif flex flex-col">
+    <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
       <SiteHeader
         journalistName={journalistName}
         positioningLine={positioningLine}
@@ -56,62 +58,102 @@ export default async function HomePage() {
       />
 
       <main className="flex-1">
-        {/* Selected Work: Lead Story + Selected Column */}
-        <section className="max-w-6xl mx-auto px-4 py-10 md:py-12">
-          <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-8">
-            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium">
-              Selected Work
-            </h2>
-            <Link href="/archive" className="font-sans text-sm font-medium text-accent hover:underline">
-              Full archive →
+        {/* Editorial Hero */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-12 md:pt-20 md:pb-16">
+          <div className="max-w-3xl">
+            <p className="text-sm font-medium text-accent mb-4">{headerTagline}</p>
+            <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl font-medium tracking-tight text-ink leading-[1.08]">
+              {journalistName}
+            </h1>
+            <p className="mt-5 text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
+              {positioningLine}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/archive"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-medium hover:bg-accent transition-colors"
+              >
+                <span>Explore archive</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-manila text-ink text-sm font-medium hover:bg-hairline transition-colors"
+              >
+                Get in touch
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Featured Spotlight + Selected Column */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 md:pb-20">
+          <div className="flex items-baseline justify-between mb-6">
+            <h2 className="font-serif text-2xl font-medium text-ink">Selected work</h2>
+            <Link
+              href="/archive"
+              className="text-sm font-medium text-accent hover:opacity-80 inline-flex items-center gap-1"
+            >
+              <span>All dispatches</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {!leadArticle ? (
-            <p className="text-muted py-6">No published work yet.</p>
+            <div className="rounded-2xl bg-manila p-10 text-muted text-sm">
+              No published work yet. Publish your first article from the admin dashboard.
+            </div>
           ) : (
-            <div className="grid gap-8 lg:grid-cols-12">
-              {/* Lead Selected Story */}
-              <article className="lg:col-span-7 flex flex-col justify-between">
+            <div className="grid gap-6 lg:grid-cols-12">
+              {/* Lead Story Card */}
+              <article className="lg:col-span-7 rounded-2xl bg-manila p-8 md:p-10 flex flex-col justify-between transition-transform duration-300 hover:-translate-y-0.5">
                 <div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wider text-muted mb-3">
-                    <span className="text-accent font-medium">
-                      {leadArticle.type === 'external' ? 'External Dispatch' : 'Original Long Read'}
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-muted mb-5">
+                    <span className="px-3 py-1 rounded-full bg-white text-ink border border-hairline">
+                      {leadArticle.type === 'external' ? 'External dispatch' : 'Original long read'}
                     </span>
-                    {leadArticle.publication && <span>· {leadArticle.publication.name}</span>}
+                    {leadArticle.publication && <span>{leadArticle.publication.name}</span>}
                     {leadArticle.published_at && (
-                      <time dateTime={leadArticle.published_at}>
-                        · {formatDate(leadArticle.published_at)}
-                      </time>
+                      <time dateTime={leadArticle.published_at}>{formatDate(leadArticle.published_at)}</time>
                     )}
-                    {leadArticle.reading_minutes && <span>· {leadArticle.reading_minutes} min read</span>}
+                    {leadArticle.reading_minutes && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {leadArticle.reading_minutes} min
+                      </span>
+                    )}
                   </div>
 
-                  <h3 className="font-serif text-3xl md:text-4xl font-bold leading-tight text-ink mb-4">
-                    <Link href={`/archive/${leadArticle.slug}`} className="text-ink hover:text-accent no-underline hover:underline">
+                  <h3 className="font-serif text-3xl md:text-4xl font-medium leading-[1.15] text-ink mb-4">
+                    <Link href={`/archive/${leadArticle.slug}`} className="hover:text-accent transition-colors">
                       {leadArticle.title}
                     </Link>
                   </h3>
 
                   {leadArticle.summary && (
-                    <p className="text-muted text-lg leading-relaxed mb-6 measure-65">
+                    <p className="text-muted text-base md:text-lg leading-relaxed mb-8 max-w-xl">
                       {leadArticle.summary}
                     </p>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-hairline font-sans text-sm">
-                  <Link href={`/archive/${leadArticle.slug}`} className="font-medium text-accent hover:underline">
-                    Read story →
+                <div className="flex flex-wrap items-center gap-5 pt-5 border-t border-hairline text-sm font-medium">
+                  <Link
+                    href={`/archive/${leadArticle.slug}`}
+                    className="inline-flex items-center gap-1.5 text-accent hover:opacity-80"
+                  >
+                    <span>Read story</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   {leadArticle.type === 'external' && leadArticle.original_url && (
                     <a
                       href={leadArticle.original_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted hover:text-ink"
+                      className="inline-flex items-center gap-1 text-muted hover:text-ink"
                     >
-                      Original publication ↗
+                      <span>Original</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {leadArticle.archived_url && (
@@ -119,29 +161,27 @@ export default async function HomePage() {
                       href={leadArticle.archived_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted hover:text-ink"
+                      className="inline-flex items-center gap-1 text-muted hover:text-ink"
                     >
-                      Archived copy ↗
+                      <span>Archived copy</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
               </article>
 
-              {/* Secondary Selected Column */}
-              <div className="lg:col-span-5 lg:border-l lg:border-hairline lg:pl-8">
-                <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-muted mb-4">
-                  Also Selected
-                </h3>
+              {/* Secondary Selected Cards */}
+              <div className="lg:col-span-5 flex flex-col gap-4">
                 {selectedArticles.length === 0 ? (
-                  <p className="text-sm text-muted py-4 border-t border-hairline">
-                    Additional dispatches will appear here as they are published.
-                  </p>
+                  <div className="rounded-2xl border border-hairline bg-white p-6 text-sm text-muted flex-1 flex items-center">
+                    Additional selected dispatches will appear here as more stories are published.
+                  </div>
                 ) : (
-                  <div className="divide-y divide-hairline border-t border-b border-hairline">
-                    {selectedArticles.map((article) => (
-                      <article key={article.id} className="py-4 first:pt-3 last:pb-3">
-                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-muted mb-1.5">
-                          <span className="text-accent">
+                  selectedArticles.map((article) => (
+                    <article key={article.id} className="editorial-card p-6 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted mb-2">
+                          <span className="font-medium text-accent">
                             {article.type === 'external' ? 'External' : 'Original'}
                           </span>
                           {article.publication && <span>· {article.publication.name}</span>}
@@ -149,39 +189,46 @@ export default async function HomePage() {
                             <time dateTime={article.published_at}>· {formatDate(article.published_at)}</time>
                           )}
                         </div>
-                        <h4 className="font-serif text-xl font-bold leading-snug mb-1.5">
-                          <Link href={`/archive/${article.slug}`} className="text-ink hover:text-accent no-underline hover:underline">
+                        <h4 className="font-serif text-xl font-medium leading-snug text-ink mb-2">
+                          <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
                             {article.title}
                           </Link>
                         </h4>
                         {article.summary && (
                           <p className="text-sm text-muted line-clamp-2">{article.summary}</p>
                         )}
-                      </article>
-                    ))}
-                  </div>
+                      </div>
+                    </article>
+                  ))
                 )}
               </div>
             </div>
           )}
         </section>
 
-        {/* Manila Case Files Band */}
-        <section id="case-files" className="bg-manila border-y border-hairline py-12 md:py-14">
-          <div className="max-w-6xl mx-auto px-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-ink pb-2 mb-8">
+        {/* Dark Obsidian Case Files Band */}
+        <section id="case-files" className="bg-ink text-paper py-16 md:py-20">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div>
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium">
-                  Case Files
+                <h2 className="font-serif text-3xl md:text-4xl font-medium text-paper">
+                  Case files
                 </h2>
-                <p className="font-sans text-sm text-muted mt-1">
+                <p className="text-paper/70 text-base mt-2 max-w-xl">
                   {caseFilesIntro}
                 </p>
               </div>
+              <Link
+                href="/archive?type=case-files"
+                className="text-sm font-medium text-paper/90 hover:text-paper inline-flex items-center gap-1"
+              >
+                <span>View all dossiers</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
 
             {featuredCaseFiles.length === 0 ? (
-              <p className="text-muted">No published case files yet.</p>
+              <p className="text-paper/60 text-sm">No published case files yet.</p>
             ) : (
               <div className="grid gap-6 md:grid-cols-2">
                 {featuredCaseFiles.map((caseFile) => (
@@ -192,21 +239,23 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Unified Latest Feed */}
-        <section className="max-w-6xl mx-auto px-4 py-12">
-          <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-6">
-            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium">
-              Latest Index
-            </h2>
-            <Link href="/archive" className="font-sans text-sm font-medium text-accent hover:underline">
-              Browse all →
+        {/* Latest Index */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-20">
+          <div className="flex items-baseline justify-between mb-6 pb-3 border-b border-hairline">
+            <h2 className="font-serif text-2xl font-medium text-ink">Latest index</h2>
+            <Link
+              href="/archive"
+              className="text-sm font-medium text-accent hover:opacity-80 inline-flex items-center gap-1"
+            >
+              <span>Browse archive</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {feedArticles.length === 0 ? (
-            <p className="text-muted">No published articles yet.</p>
+            <p className="text-muted text-sm py-6">No published articles yet.</p>
           ) : (
-            <div className="divide-y divide-hairline border-b border-hairline">
+            <div className="divide-y divide-hairline">
               {feedArticles.map((article) => (
                 <LatestRow key={article.id} article={article} />
               ))}
@@ -214,68 +263,78 @@ export default async function HomePage() {
           )}
         </section>
 
-        {/* About & Credentials + Newsletter Band */}
-        <section className="max-w-6xl mx-auto px-4 pb-16">
-          <div className="grid gap-8 lg:grid-cols-12 border-t-2 border-ink pt-10">
-            <div className="lg:col-span-7 space-y-6">
-              <div>
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-muted mb-3">
-                  About &amp; Credentials
-                </h2>
-                <p className="text-ink leading-relaxed measure-65">
-                  {bio ||
-                    'Independent archive and portfolio of published investigations, features, and public-interest reporting.'}
-                </p>
+        {/* About & Newsletter */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+          <div className="grid gap-8 lg:grid-cols-12 items-stretch">
+            <div className="lg:col-span-7 rounded-2xl border border-hairline bg-white p-8 md:p-10 flex flex-col justify-between">
+              <div className="space-y-6">
+                <div>
+                  <h2 className="font-serif text-2xl font-medium text-ink mb-3">
+                    About
+                  </h2>
+                  <p className="text-muted leading-relaxed max-w-xl">
+                    {bio ||
+                      'Independent archive and portfolio of published investigations, features, and public-interest reporting.'}
+                  </p>
+                </div>
+
+                {(careerEntries.length > 0 || recognitionEntries.length > 0) && (
+                  <div className="grid gap-6 sm:grid-cols-2 pt-6 border-t border-hairline text-sm">
+                    {careerEntries.length > 0 && (
+                      <div>
+                        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
+                          Experience
+                        </h3>
+                        <ul className="space-y-2 text-ink">
+                          {careerEntries.slice(0, 3).map((entry) => (
+                            <li key={entry.id}>
+                              <span className="font-medium">{entry.title}</span>
+                              {entry.organisation && (
+                                <span className="text-muted block text-xs">{entry.organisation}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {recognitionEntries.length > 0 && (
+                      <div>
+                        <h3 className="font-sans text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
+                          Recognition
+                        </h3>
+                        <ul className="space-y-2 text-ink">
+                          {recognitionEntries.slice(0, 3).map((entry) => (
+                            <li key={entry.id}>
+                              <span className="font-medium">{entry.title}</span>
+                              {entry.organisation && (
+                                <span className="text-muted block text-xs">{entry.organisation}</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
-              {(careerEntries.length > 0 || recognitionEntries.length > 0) && (
-                <div className="grid gap-6 sm:grid-cols-2 pt-4 border-t border-hairline font-sans text-sm">
-                  {careerEntries.length > 0 && (
-                    <div>
-                      <h3 className="font-mono text-xs uppercase tracking-wider text-muted mb-2">
-                        Experience
-                      </h3>
-                      <ul className="space-y-1.5 text-ink">
-                        {careerEntries.slice(0, 3).map((entry) => (
-                          <li key={entry.id}>
-                            <span className="font-medium">{entry.title}</span>
-                            {entry.organisation && <span className="text-muted"> — {entry.organisation}</span>}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {recognitionEntries.length > 0 && (
-                    <div>
-                      <h3 className="font-mono text-xs uppercase tracking-wider text-muted mb-2">
-                        Recognition
-                      </h3>
-                      <ul className="space-y-1.5 text-ink">
-                        {recognitionEntries.slice(0, 3).map((entry) => (
-                          <li key={entry.id}>
-                            <span className="font-medium">{entry.title}</span>
-                            {entry.organisation && <span className="text-muted"> — {entry.organisation}</span>}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="pt-2 font-sans text-sm">
-                <Link href="/contact" className="font-medium text-accent hover:underline">
-                  Tips, corrections, or inquiries →
+              <div className="pt-6 mt-6 border-t border-hairline text-sm">
+                <Link
+                  href="/contact"
+                  className="font-medium text-accent hover:opacity-80 inline-flex items-center gap-1"
+                >
+                  <span>Tips, corrections, or inquiries</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-manila border border-hairline p-6 md:p-8 flex flex-col justify-between">
+            <div className="lg:col-span-5 rounded-2xl bg-manila p-8 md:p-10 flex flex-col justify-between">
               <div>
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-accent mb-2">
+                <h2 className="font-serif text-2xl font-medium text-ink mb-2">
                   {newsletterHeading}
                 </h2>
-                <p className="font-sans text-sm text-ink mb-5 leading-relaxed">
+                <p className="text-sm text-muted mb-6 leading-relaxed">
                   {newsletterCopy}
                 </p>
               </div>
@@ -292,38 +351,43 @@ export default async function HomePage() {
 
 function LatestRow({ article }: { article: ArticleSummary }) {
   return (
-    <article className="py-5 grid gap-3 md:grid-cols-12 md:items-baseline">
-      <div className="md:col-span-3 font-mono text-xs text-muted flex flex-wrap items-center gap-2">
+    <article className="py-5 px-4 -mx-4 rounded-xl hover:bg-manila/60 transition-colors grid gap-3 md:grid-cols-12 md:items-baseline">
+      <div className="md:col-span-3 text-xs text-muted flex flex-wrap items-center gap-2">
         {article.published_at ? (
           <time dateTime={article.published_at}>{formatDate(article.published_at)}</time>
         ) : (
           <span>Undated</span>
         )}
         <span>·</span>
-        <span className="uppercase">{article.type === 'external' ? 'External' : 'Original'}</span>
+        <span>{article.type === 'external' ? 'External' : 'Original'}</span>
       </div>
 
       <div className="md:col-span-7">
-        <h3 className="font-serif text-xl font-bold leading-snug mb-1">
-          <Link href={`/archive/${article.slug}`} className="text-ink hover:text-accent no-underline hover:underline">
+        <h3 className="font-serif text-xl font-medium leading-snug text-ink mb-1">
+          <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
             {article.title}
           </Link>
         </h3>
         {article.summary && <p className="text-sm text-muted line-clamp-2">{article.summary}</p>}
       </div>
 
-      <div className="md:col-span-2 md:text-right font-sans text-sm flex md:flex-col items-start md:items-end gap-3 md:gap-1">
-        <Link href={`/archive/${article.slug}`} className="font-medium text-accent hover:underline">
-          Read →
+      <div className="md:col-span-2 md:text-right text-sm flex md:flex-col items-start md:items-end gap-3 md:gap-1">
+        <Link
+          href={`/archive/${article.slug}`}
+          className="font-medium text-accent hover:opacity-80 inline-flex items-center gap-1"
+        >
+          <span>Read</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </Link>
         {article.archived_url && (
           <a
             href={article.archived_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-muted hover:text-ink"
+            className="text-xs text-muted hover:text-ink inline-flex items-center gap-1"
           >
-            Archived copy ↗
+            <span>Archived</span>
+            <ArrowUpRight className="w-3 h-3" />
           </a>
         )}
       </div>
@@ -336,25 +400,35 @@ function CaseFileCard({ caseFile }: { caseFile: CaseFileSummary }) {
   const status = caseFile.case_status || 'ongoing';
 
   return (
-    <article className="border border-hairline bg-paper p-6 hover:border-ink transition-colors flex flex-col justify-between">
+    <article className="rounded-2xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] p-7 transition-all duration-300 hover:-translate-y-0.5 flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between gap-3 mb-3 font-mono text-xs uppercase tracking-wider">
-          <span className={status === 'complete' ? 'text-muted' : 'text-accent font-medium'}>
+        <div className="flex items-center justify-between gap-3 mb-4 text-xs">
+          <span
+            className={`px-3 py-1 rounded-full font-medium ${
+              status === 'complete'
+                ? 'bg-white/10 text-paper/80'
+                : 'bg-accent text-white'
+            }`}
+          >
             {status === 'complete' ? 'Complete' : 'Ongoing'}
           </span>
-          {period && <time className="text-muted">{period}</time>}
+          {period && <time className="text-paper/60">{period}</time>}
         </div>
-        <h3 className="font-serif text-2xl font-bold leading-snug mb-2 text-ink">
-          <Link href={`/case-files/${caseFile.slug}`} className="text-ink hover:text-accent no-underline hover:underline">
+        <h3 className="font-serif text-2xl font-medium leading-snug mb-2 text-paper">
+          <Link href={`/case-files/${caseFile.slug}`} className="hover:opacity-85 transition-opacity">
             {caseFile.title}
           </Link>
         </h3>
-        {caseFile.deck && <p className="text-muted text-base mb-5">{caseFile.deck}</p>}
+        {caseFile.deck && <p className="text-paper/70 text-sm leading-relaxed mb-6">{caseFile.deck}</p>}
       </div>
 
-      <div className="pt-3 border-t border-hairline font-sans text-sm">
-        <Link href={`/case-files/${caseFile.slug}`} className="font-medium text-accent hover:underline">
-          Open dossier →
+      <div className="pt-4 border-t border-white/10 text-sm font-medium">
+        <Link
+          href={`/case-files/${caseFile.slug}`}
+          className="text-paper hover:opacity-80 inline-flex items-center gap-1.5"
+        >
+          <span>Open dossier</span>
+          <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     </article>

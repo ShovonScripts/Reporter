@@ -40,20 +40,20 @@ export default function NewsletterForm({ buttonLabel = 'Subscribe' }: { buttonLa
 
   return (
     <form onSubmit={handleSubmit} className="space-y-2">
-      <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row gap-2">
         <input
           type="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="your@email.com"
-          className="flex-1 px-4 py-2 border border-hairline bg-white focus:outline-none focus:border-ink"
+          className="input flex-1 bg-white rounded-full px-4"
           disabled={status === 'sending'}
           required
         />
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="px-4 py-2 bg-ink text-white hover:bg-muted transition-colors disabled:opacity-60"
+          className="btn btn-primary rounded-full px-5 disabled:opacity-60"
         >
           {status === 'sending' ? 'Sending...' : buttonLabel}
         </button>

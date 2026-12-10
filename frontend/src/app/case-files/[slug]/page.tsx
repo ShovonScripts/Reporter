@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import { formatDate, formatPeriod, getCaseFile, getProfile } from '@/lib/server-api';
@@ -52,7 +53,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
   const sections = [
     caseFile.overview_html ? { id: 'overview', label: 'Overview' } : null,
-    caseFile.parts.length > 0 ? { id: 'series', label: 'The Series' } : null,
+    caseFile.parts.length > 0 ? { id: 'series', label: 'The series' } : null,
     hasTimeline ? { id: 'timeline', label: 'Timeline' } : null,
     hasDocuments ? { id: 'documents', label: 'Documents' } : null,
     caseFile.methods_html ? { id: 'methods', label: 'Methods' } : null,
@@ -60,44 +61,55 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
   ].filter((item): item is { id: string; label: string } => item !== null);
 
   return (
-    <div className="min-h-screen bg-paper text-ink font-serif flex flex-col">
-      <SiteHeader journalistName={journalistName} activeNav="case-files" compact />
+    <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
+      <SiteHeader journalistName={journalistName} activeNav="case-files" />
 
-      <header className="bg-manila border-b border-hairline py-10 md:py-12">
-        <div className="max-w-5xl mx-auto px-4">
+      {/* Dark Obsidian Dossier Header */}
+      <header className="bg-ink text-paper py-14 md:py-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <Link
             href="/archive?type=case-files"
-            className="font-sans text-sm text-muted hover:text-ink min-h-[44px] inline-flex items-center"
+            className="text-sm text-paper/70 hover:text-paper inline-flex items-center gap-1.5 mb-6"
           >
-            ← All Case Files
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>All case files</span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-4 mt-3 mb-4 font-mono text-xs uppercase tracking-wider">
-            <span className={isComplete ? 'text-muted' : 'text-accent font-medium'}>
-              {isComplete ? 'Case Complete' : 'Ongoing Investigation'}
+          <div className="flex flex-wrap items-center gap-3 mb-5 text-xs">
+            <span
+              className={`px-3 py-1 rounded-full font-medium ${
+                isComplete ? 'bg-white/10 text-paper/80' : 'bg-accent text-white'
+              }`}
+            >
+              {isComplete ? 'Case complete' : 'Ongoing investigation'}
             </span>
-            {period && <span className="text-muted">· {period}</span>}
+            {period && <span className="text-paper/65">{period}</span>}
           </div>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-ink mb-4">
+
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-paper mb-4 max-w-4xl">
             {caseFile.title}
           </h1>
           {caseFile.deck && (
-            <p className="text-lg md:text-xl text-muted font-serif measure-65 leading-relaxed">
+            <p className="text-lg md:text-xl text-paper/75 leading-relaxed max-w-2xl">
               {caseFile.deck}
             </p>
           )}
         </div>
       </header>
 
-      <div className="flex-1 max-w-5xl w-full mx-auto px-4 py-10 md:py-12">
-        {/* Mobile horizontally scrolling section index */}
+      <div className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
+        {/* Mobile horizontally scrolling pill nav */}
         {sections.length > 0 && (
           <nav
             aria-label="Case file sections"
-            className="md:hidden flex items-center gap-5 overflow-x-auto border-b border-hairline pb-3 mb-8 font-sans text-sm font-medium whitespace-nowrap"
+            className="md:hidden flex items-center gap-2 overflow-x-auto pb-4 mb-8 whitespace-nowrap"
           >
             {sections.map((section) => (
-              <a key={section.id} href={`#${section.id}`} className="text-ink hover:text-accent">
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className="px-3.5 py-1.5 rounded-full bg-manila text-xs font-medium text-ink"
+              >
                 {section.label}
               </a>
             ))}
@@ -105,14 +117,15 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
         )}
 
         <div className="grid md:grid-cols-[200px_1fr] gap-10 md:gap-12">
-          <nav aria-label="Case file sections" className="sticky top-8 self-start hidden md:block">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted mb-3">
-              Contents
-            </p>
-            <ul className="space-y-3 font-sans text-sm font-medium border-l border-hairline pl-4">
+          <nav aria-label="Case file sections" className="sticky top-24 self-start hidden md:block">
+            <p className="text-xs font-medium text-muted mb-3">Contents</p>
+            <ul className="space-y-2 text-sm">
               {sections.map((section) => (
                 <li key={section.id}>
-                  <a href={`#${section.id}`} className="text-ink hover:text-accent">
+                  <a
+                    href={`#${section.id}`}
+                    className="block px-3 py-1.5 rounded-lg text-muted hover:text-ink hover:bg-manila transition-colors"
+                  >
                     {section.label}
                   </a>
                 </li>
@@ -120,10 +133,10 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
             </ul>
           </nav>
 
-          <main className="font-serif space-y-14">
+          <main className="space-y-16">
             {caseFile.overview_html && (
               <section id="overview">
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-5 border-b border-ink pb-2">
+                <h2 className="font-serif text-2xl font-medium text-ink mb-5 pb-3 border-b border-hairline">
                   Overview
                 </h2>
                 <div
@@ -135,40 +148,41 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
             {caseFile.parts.length > 0 && (
               <section id="series">
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-5 border-b border-ink pb-2">
-                  The Series
+                <h2 className="font-serif text-2xl font-medium text-ink mb-5 pb-3 border-b border-hairline">
+                  The series
                 </h2>
                 <div className="space-y-4">
                   {caseFile.parts.map((part, index) => (
-                    <div key={part.id} className="border border-hairline bg-white p-5">
-                      <div className="flex items-baseline gap-3 mb-1.5">
-                        <span className="font-mono text-xs text-accent font-medium">
-                          PART {String(index + 1).padStart(2, '0')}
+                    <div key={part.id} className="editorial-card p-6">
+                      <div className="flex items-baseline gap-3 mb-2">
+                        <span className="text-xs font-medium text-accent">
+                          Part {index + 1}
                         </span>
                         {part.article ? (
                           <Link
                             href={`/archive/${part.article.slug}`}
-                            className="font-serif font-bold text-xl text-ink hover:text-accent no-underline hover:underline"
+                            className="font-serif font-medium text-xl text-ink hover:text-accent transition-colors"
                           >
                             {part.article.title}
                           </Link>
                         ) : (
-                          <span className="font-serif font-bold text-xl">Part {index + 1}</span>
+                          <span className="font-serif font-medium text-xl">Part {index + 1}</span>
                         )}
                       </div>
                       {(part.note || part.article?.summary) && (
-                        <p className="text-muted text-base mt-1">{part.note || part.article?.summary}</p>
+                        <p className="text-muted text-sm leading-relaxed">{part.note || part.article?.summary}</p>
                       )}
                       {part.article && (part.article.original_url || part.article.archived_url) && (
-                        <div className="flex flex-wrap gap-4 mt-3 pt-3 border-t border-hairline font-sans text-xs">
+                        <div className="flex flex-wrap gap-4 mt-4 pt-3 border-t border-hairline text-xs font-medium">
                           {part.article.original_url && (
                             <a
                               href={part.article.original_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-accent hover:underline"
+                              className="inline-flex items-center gap-1 text-accent hover:opacity-80"
                             >
-                              Original publication ↗
+                              <span>Original publication</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
                             </a>
                           )}
                           {part.article.archived_url && (
@@ -176,9 +190,10 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
                               href={part.article.archived_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-muted hover:text-ink"
+                              className="inline-flex items-center gap-1 text-muted hover:text-ink"
                             >
-                              Archived copy ↗
+                              <span>Archived copy</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
                             </a>
                           )}
                         </div>
@@ -191,16 +206,19 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
             {hasTimeline && (
               <section id="timeline">
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-5 border-b border-ink pb-2">
+                <h2 className="font-serif text-2xl font-medium text-ink mb-5 pb-3 border-b border-hairline">
                   Timeline
                 </h2>
-                <div className="divide-y divide-hairline border-b border-hairline">
+                <div className="space-y-4">
                   {caseFile.timeline.map((event) => (
-                    <div key={event.id} className="py-4 flex flex-col sm:flex-row gap-2 sm:gap-6">
-                      <div className="font-mono text-xs text-accent w-32 flex-shrink-0 pt-1">
+                    <div
+                      key={event.id}
+                      className="rounded-xl bg-manila/70 p-4 flex flex-col sm:flex-row gap-2 sm:gap-6"
+                    >
+                      <div className="text-xs font-medium text-accent w-32 flex-shrink-0 pt-0.5">
                         {formatDate(event.date)}
                       </div>
-                      <p className="text-ink leading-relaxed">{event.text}</p>
+                      <p className="text-sm text-ink leading-relaxed">{event.text}</p>
                     </div>
                   ))}
                 </div>
@@ -209,29 +227,30 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
             {hasDocuments && (
               <section id="documents">
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-5 border-b border-ink pb-2">
-                  Documents &amp; Sources
+                <h2 className="font-serif text-2xl font-medium text-ink mb-5 pb-3 border-b border-hairline">
+                  Documents &amp; sources
                 </h2>
-                <ul className="divide-y divide-hairline border-b border-hairline">
+                <ul className="divide-y divide-hairline rounded-2xl border border-hairline bg-white px-5">
                   {caseFile.documents.map((document) => {
                     const url = document.url || document.media?.url;
                     return (
                       <li
                         key={document.id}
-                        className="flex justify-between items-center gap-4 py-3"
+                        className="flex justify-between items-center gap-4 py-4"
                       >
-                        <span className="font-medium text-ink">{document.title}</span>
+                        <span className="font-medium text-sm text-ink">{document.title}</span>
                         {url ? (
                           <a
                             href={url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs font-mono uppercase tracking-wider text-accent hover:underline flex-shrink-0"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:opacity-80 flex-shrink-0"
                           >
-                            Open ↗
+                            <span>Open</span>
+                            <ArrowUpRight className="w-3.5 h-3.5" />
                           </a>
                         ) : (
-                          <span className="text-xs font-mono text-muted flex-shrink-0">Unavailable</span>
+                          <span className="text-xs text-muted flex-shrink-0">Unavailable</span>
                         )}
                       </li>
                     );
@@ -242,8 +261,8 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
             {caseFile.methods_html && (
               <section id="methods">
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-5 border-b border-ink pb-2">
-                  Methods Note
+                <h2 className="font-serif text-2xl font-medium text-ink mb-5 pb-3 border-b border-hairline">
+                  Methods note
                 </h2>
                 <div
                   className="editorial-prose text-muted"
@@ -254,7 +273,7 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
 
             {caseFile.impact_html && (
               <section id="impact">
-                <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-5 border-b border-ink pb-2">
+                <h2 className="font-serif text-2xl font-medium text-ink mb-5 pb-3 border-b border-hairline">
                   Impact
                 </h2>
                 <div

@@ -119,7 +119,7 @@ export function AdminFeedbackProvider({ children }: { children: React.ReactNode 
           <div
             key={toast.id}
             role="status"
-            className={`pointer-events-auto border p-3.5 shadow-none font-sans text-sm flex items-start justify-between gap-3 ${
+            className={`pointer-events-auto border rounded-xl p-3.5 shadow-lg font-sans text-sm flex items-start justify-between gap-3 ${
               toast.type === 'error'
                 ? 'bg-red-50 border-red-400 text-red-900'
                 : toast.type === 'success'
@@ -148,7 +148,7 @@ export function AdminFeedbackProvider({ children }: { children: React.ReactNode 
       >
         <div className="fixed inset-0 bg-ink/40" aria-hidden="true" />
         <div className="fixed inset-0 flex items-center justify-center p-4">
-          <DialogPanel className="w-full max-w-md bg-paper border-2 border-ink p-6 font-sans">
+          <DialogPanel className="w-full max-w-md bg-paper border border-hairline rounded-2xl shadow-2xl p-6 font-sans">
             <DialogTitle className="font-serif text-xl font-bold text-ink">
               {confirmState?.options.title}
             </DialogTitle>
@@ -187,7 +187,7 @@ export function AdminFeedbackProvider({ children }: { children: React.ReactNode 
       >
         <div className="fixed inset-0 bg-ink/40" aria-hidden="true" />
         <div className="fixed inset-0 flex items-center justify-center p-4">
-          <DialogPanel className="w-full max-w-md bg-paper border-2 border-ink p-6 font-sans">
+          <DialogPanel className="w-full max-w-md bg-paper border border-hairline rounded-2xl shadow-2xl p-6 font-sans">
             <DialogTitle className="font-serif text-xl font-bold text-ink">
               {promptState?.options.title}
             </DialogTitle>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import {
@@ -101,26 +102,23 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
         });
 
   return (
-    <div className="min-h-screen bg-paper text-ink font-serif flex flex-col">
-      <SiteHeader journalistName={journalistName} activeNav="archive" compact />
+    <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
+      <SiteHeader journalistName={journalistName} activeNav="archive" />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-10">
-        <div className="border-b-2 border-ink pb-6 mb-8">
-          <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
-            Complete Index
-          </span>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-ink mt-2">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <div className="mb-10">
+          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-ink">
             Archive
           </h1>
-          <p className="font-sans text-base text-muted mt-2">
+          <p className="text-base md:text-lg text-muted mt-2 max-w-2xl">
             Every published investigation, long read, external dispatch, and case file.
           </p>
         </div>
 
-        {/* Filter Bar */}
+        {/* Soft-stone Filter Bar */}
         <form
           method="get"
-          className="bg-manila border border-hairline p-4 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] font-sans text-sm"
+          className="rounded-2xl bg-manila p-4 mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] text-sm"
         >
           <input
             type="search"
@@ -128,25 +126,15 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
             defaultValue={query}
             placeholder="Search titles and summaries..."
             aria-label="Search archive"
-            className="min-h-[44px] px-3 py-2 border border-hairline bg-white text-ink focus:outline-none focus:border-ink"
+            className="input bg-white"
           />
-          <select
-            name="type"
-            defaultValue={type}
-            aria-label="Filter by type"
-            className="min-h-[44px] px-3 py-2 border border-hairline bg-white text-ink focus:outline-none focus:border-ink"
-          >
+          <select name="type" defaultValue={type} aria-label="Filter by type" className="input bg-white">
             <option value="">All types</option>
             <option value="internal">On this site</option>
             <option value="external">External</option>
             <option value="case-files">Case files</option>
           </select>
-          <select
-            name="category"
-            defaultValue={category}
-            aria-label="Filter by category"
-            className="min-h-[44px] px-3 py-2 border border-hairline bg-white text-ink focus:outline-none focus:border-ink"
-          >
+          <select name="category" defaultValue={category} aria-label="Filter by category" className="input bg-white">
             <option value="">All topics</option>
             {categories.map((item) => (
               <option key={item.id} value={item.slug}>
@@ -154,12 +142,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
               </option>
             ))}
           </select>
-          <select
-            name="publication"
-            defaultValue={publication}
-            aria-label="Filter by publication"
-            className="min-h-[44px] px-3 py-2 border border-hairline bg-white text-ink focus:outline-none focus:border-ink"
-          >
+          <select name="publication" defaultValue={publication} aria-label="Filter by publication" className="input bg-white">
             <option value="">All publications</option>
             {publications.map((item) => (
               <option key={item.id} value={item.slug}>
@@ -167,12 +150,7 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
               </option>
             ))}
           </select>
-          <select
-            name="year"
-            defaultValue={year}
-            aria-label="Filter by year"
-            className="min-h-[44px] px-3 py-2 border border-hairline bg-white text-ink focus:outline-none focus:border-ink"
-          >
+          <select name="year" defaultValue={year} aria-label="Filter by year" className="input bg-white">
             <option value="">All years</option>
             {years.map((value) => (
               <option key={value} value={value}>
@@ -182,35 +160,33 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
           </select>
           <button
             type="submit"
-            className="min-h-[44px] px-5 py-2 bg-ink text-paper font-medium hover:bg-accent transition-colors cursor-pointer"
+            className="btn btn-primary rounded-xl px-6"
           >
             Filter
           </button>
         </form>
 
         {hasFilters && (
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-hairline font-sans text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-8 text-sm">
             <div className="flex flex-wrap items-center gap-2 text-muted">
-              <span className="font-mono text-xs uppercase tracking-wider">Active:</span>
-              {query && <span className="px-2 py-0.5 bg-manila border border-hairline text-ink">“{query}”</span>}
-              {type && <span className="px-2 py-0.5 bg-manila border border-hairline text-ink">{type}</span>}
-              {category && <span className="px-2 py-0.5 bg-manila border border-hairline text-ink">{category}</span>}
-              {publication && <span className="px-2 py-0.5 bg-manila border border-hairline text-ink">{publication}</span>}
-              {year && <span className="px-2 py-0.5 bg-manila border border-hairline text-ink">{year}</span>}
+              <span>Active filters:</span>
+              {query && <span className="px-3 py-1 rounded-full bg-manila text-ink">“{query}”</span>}
+              {type && <span className="px-3 py-1 rounded-full bg-manila text-ink">{type}</span>}
+              {category && <span className="px-3 py-1 rounded-full bg-manila text-ink">{category}</span>}
+              {publication && <span className="px-3 py-1 rounded-full bg-manila text-ink">{publication}</span>}
+              {year && <span className="px-3 py-1 rounded-full bg-manila text-ink">{year}</span>}
             </div>
-            <Link href="/archive" className="text-accent font-medium hover:underline">
-              Clear all filters
+            <Link href="/archive" className="text-accent font-medium hover:opacity-80">
+              Clear all
             </Link>
           </div>
         )}
 
         {visibleCaseFiles.length > 0 && (
-          <section className="mb-12">
-            <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-5">
-              <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium">
-                Case Files ({visibleCaseFiles.length})
-              </h2>
-            </div>
+          <section className="mb-14">
+            <h2 className="font-serif text-2xl font-medium text-ink mb-5">
+              Case files <span className="text-base font-sans text-muted">({visibleCaseFiles.length})</span>
+            </h2>
             <div className="grid gap-5 md:grid-cols-2">
               {visibleCaseFiles.map((caseFile) => (
                 <CaseFileCard key={caseFile.id} caseFile={caseFile} />
@@ -221,19 +197,22 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
 
         {!isCaseFilesOnly && (
           <section>
-            <div className="flex items-baseline justify-between border-b border-ink pb-2 mb-2">
-              <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium">
-                Articles ({articlesResponse.total})
-              </h2>
-            </div>
+            <h2 className="font-serif text-2xl font-medium text-ink mb-4 pb-3 border-b border-hairline">
+              Articles <span className="text-base font-sans text-muted">({articlesResponse.total})</span>
+            </h2>
 
             {articles.length === 0 ? (
-              <p className="text-muted py-10">No articles match these filters.</p>
+              <div className="rounded-2xl bg-manila p-10 text-muted text-sm mt-4">
+                No articles match these filters.
+              </div>
             ) : (
-              <div className="divide-y divide-hairline border-b border-hairline">
+              <div className="divide-y divide-hairline">
                 {articles.map((article) => (
-                  <article key={article.id} className="py-6 grid gap-3 md:grid-cols-12 md:items-baseline">
-                    <div className="md:col-span-3 font-mono text-xs text-muted space-y-1">
+                  <article
+                    key={article.id}
+                    className="py-6 px-4 -mx-4 rounded-xl hover:bg-manila/60 transition-colors grid gap-3 md:grid-cols-12 md:items-baseline"
+                  >
+                    <div className="md:col-span-3 text-xs text-muted space-y-1">
                       <div>
                         {article.published_at ? (
                           <time dateTime={article.published_at}>{formatDate(article.published_at)}</time>
@@ -242,14 +221,12 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
                         )}
                       </div>
                       {article.publication && (
-                        <div className="uppercase tracking-wider text-ink/80">
-                          {article.publication.name}
-                        </div>
+                        <div className="font-medium text-ink/80">{article.publication.name}</div>
                       )}
                     </div>
 
                     <div className="md:col-span-7">
-                      <div className="flex flex-wrap items-center gap-2 mb-1.5 font-mono text-[11px] uppercase tracking-wider">
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5 text-xs">
                         <span className={article.type === 'external' ? 'text-muted' : 'text-accent font-medium'}>
                           {article.type === 'external' ? 'External' : 'Original'}
                         </span>
@@ -259,28 +236,33 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
                           </span>
                         ))}
                       </div>
-                      <h3 className="font-serif text-xl md:text-2xl font-bold leading-snug">
-                        <Link href={`/archive/${article.slug}`} className="text-ink hover:text-accent no-underline hover:underline">
+                      <h3 className="font-serif text-xl md:text-2xl font-medium text-ink">
+                        <Link href={`/archive/${article.slug}`} className="hover:text-accent transition-colors">
                           {article.title}
                         </Link>
                       </h3>
                       {article.summary && (
-                        <p className="text-muted text-base mt-1.5 line-clamp-2">{article.summary}</p>
+                        <p className="text-muted text-sm mt-1.5 line-clamp-2">{article.summary}</p>
                       )}
                     </div>
 
-                    <div className="md:col-span-2 md:text-right font-sans text-sm flex md:flex-col items-start md:items-end gap-3 md:gap-1">
-                      <Link href={`/archive/${article.slug}`} className="font-medium text-accent hover:underline">
-                        Read →
+                    <div className="md:col-span-2 md:text-right text-sm flex md:flex-col items-start md:items-end gap-3 md:gap-1">
+                      <Link
+                        href={`/archive/${article.slug}`}
+                        className="font-medium text-accent hover:opacity-80 inline-flex items-center gap-1"
+                      >
+                        <span>Read</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                       {article.archived_url && (
                         <a
                           href={article.archived_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs text-muted hover:text-ink"
+                          className="text-xs text-muted hover:text-ink inline-flex items-center gap-1"
                         >
-                          Archived copy ↗
+                          <span>Archived</span>
+                          <ArrowUpRight className="w-3 h-3" />
                         </a>
                       )}
                     </div>
@@ -290,26 +272,26 @@ export default async function ArchivePage({ searchParams }: ArchivePageProps) {
             )}
 
             {articlesResponse.last_page > 1 && (
-              <nav aria-label="Pagination" className="flex items-center justify-between mt-8 font-sans text-sm">
+              <nav aria-label="Pagination" className="flex items-center justify-between mt-10 text-sm">
                 {page > 1 ? (
                   <Link
                     href={buildQuery(params, { page: page - 1 })}
-                    className="min-h-[44px] inline-flex items-center text-accent font-medium hover:underline"
+                    className="px-4 py-2 rounded-full bg-manila text-ink font-medium hover:bg-hairline transition-colors"
                   >
-                    ← Newer
+                    Newer
                   </Link>
                 ) : (
                   <span />
                 )}
-                <span className="font-mono text-xs text-muted">
+                <span className="text-xs text-muted">
                   Page {articlesResponse.current_page} of {articlesResponse.last_page}
                 </span>
                 {page < articlesResponse.last_page ? (
                   <Link
                     href={buildQuery(params, { page: page + 1 })}
-                    className="min-h-[44px] inline-flex items-center text-accent font-medium hover:underline"
+                    className="px-4 py-2 rounded-full bg-manila text-ink font-medium hover:bg-hairline transition-colors"
                   >
-                    Older →
+                    Older
                   </Link>
                 ) : (
                   <span />
@@ -332,15 +314,15 @@ function CaseFileCard({ caseFile }: { caseFile: CaseFileSummary }) {
   return (
     <Link
       href={`/case-files/${caseFile.slug}`}
-      className="block border border-hairline bg-manila p-5 hover:border-ink transition-colors no-underline"
+      className="editorial-card bg-manila/70 p-6 block"
     >
-      <div className="flex items-center justify-between mb-2 font-mono text-xs uppercase tracking-wider">
+      <div className="flex items-center justify-between mb-3 text-xs">
         <span className={status === 'complete' ? 'text-muted' : 'text-accent font-medium'}>
-          Case File · {status === 'complete' ? 'Complete' : 'Ongoing'}
+          Case file · {status === 'complete' ? 'Complete' : 'Ongoing'}
         </span>
         {period && <span className="text-muted">{period}</span>}
       </div>
-      <h3 className="font-serif text-xl font-bold text-ink mb-1.5">{caseFile.title}</h3>
+      <h3 className="font-serif text-xl font-medium text-ink mb-1.5">{caseFile.title}</h3>
       {caseFile.deck && <p className="text-muted text-sm">{caseFile.deck}</p>}
     </Link>
   );

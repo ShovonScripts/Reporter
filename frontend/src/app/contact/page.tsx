@@ -29,40 +29,35 @@ export default async function ContactPage() {
   const location = readDetail(details, 'location');
 
   return (
-    <div className="min-h-screen bg-paper text-ink font-serif flex flex-col">
-      <SiteHeader journalistName={journalistName} activeNav="contact" compact />
+    <div className="min-h-screen bg-paper text-ink font-sans flex flex-col">
+      <SiteHeader journalistName={journalistName} activeNav="contact" />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-10 md:py-12">
-        <div className="border-b-2 border-ink pb-6 mb-10">
-          <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
-            Tips, Corrections &amp; Inquiries
-          </span>
-          <h1 className="font-serif text-3xl md:text-5xl font-bold tracking-tight text-ink mt-2">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 md:py-16">
+        <div className="mb-10">
+          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-ink">
             Contact
           </h1>
-          <p className="font-sans text-base text-muted mt-2 max-w-2xl">
+          <p className="text-base md:text-lg text-muted mt-2 max-w-2xl">
             {contactIntro}
           </p>
         </div>
 
-        <div className="grid gap-10 md:grid-cols-[1fr_300px]">
-          <section className="border border-hairline bg-white p-6 md:p-8">
-            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium mb-6 border-b border-hairline pb-2">
-              Send a Message
+        <div className="grid gap-8 md:grid-cols-[1fr_300px]">
+          <section className="rounded-2xl border border-hairline bg-white p-6 md:p-8">
+            <h2 className="font-serif text-2xl font-medium text-ink mb-6">
+              Send a message
             </h2>
             <ContactForm />
           </section>
 
-          <aside className="bg-manila border border-hairline p-6 self-start font-sans text-sm space-y-5">
-            <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-ink font-medium border-b border-hairline pb-2">
-              Direct Channels
+          <aside className="rounded-2xl bg-manila p-6 md:p-7 self-start text-sm space-y-5">
+            <h2 className="font-serif text-xl font-medium text-ink">
+              Direct channels
             </h2>
             {email ? (
               <div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">
-                  Email
-                </span>
-                <a href={`mailto:${email}`} className="text-accent font-medium hover:underline break-all">
+                <span className="text-xs font-medium text-muted block mb-1">Email</span>
+                <a href={`mailto:${email}`} className="text-accent font-medium hover:opacity-80 break-all">
                   {email}
                 </a>
               </div>
@@ -71,17 +66,13 @@ export default async function ContactPage() {
             )}
             {phone && (
               <div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">
-                  Phone / Signal
-                </span>
+                <span className="text-xs font-medium text-muted block mb-1">Phone / Signal</span>
                 <span className="text-ink">{phone}</span>
               </div>
             )}
             {location && (
               <div>
-                <span className="font-mono text-[11px] uppercase tracking-wider text-muted block mb-1">
-                  Based In
-                </span>
+                <span className="text-xs font-medium text-muted block mb-1">Based in</span>
                 <span className="text-ink">{location}</span>
               </div>
             )}

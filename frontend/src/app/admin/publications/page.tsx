@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface Publication {
   id: number;
@@ -11,6 +12,7 @@ interface Publication {
 }
 
 export default function AdminPublicationsPage() {
+  const { confirmAction } = useAdminFeedback();
   const [publications, setPublications] = useState<Publication[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +85,13 @@ export default function AdminPublicationsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this publication?')) return;
+    const ok = await confirmAction({
+      title: 'Delete publication',
+      message: 'Delete this publication?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeletePublication(id);
       loadPublications();

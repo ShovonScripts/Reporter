@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface ArticleRecord {
   id: number;
@@ -44,6 +45,7 @@ function toDatetimeLocal(value: string | null): string {
 export default function EditArticlePage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { confirmAction } = useAdminFeedback();
   const id = Number(params.id);
 
   const [article, setArticle] = useState<ArticleRecord | null>(null);
@@ -145,7 +147,13 @@ export default function EditArticlePage() {
   };
 
   const handleDelete = async () => {
-    if (!confirm('Delete this article? This cannot be undone.')) return;
+    const ok = await confirmAction({
+      title: 'Delete article',
+      message: 'Delete this article? This cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       await api.adminDeleteArticle(id);

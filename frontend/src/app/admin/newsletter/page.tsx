@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface NewsletterIssue {
   id: number;
@@ -24,6 +25,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function AdminNewsletterPage() {
+  const { notify, confirmAction, promptInput } = useAdminFeedback();
   const [issues, setIssues] = useState<NewsletterIssue[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -99,43 +101,67 @@ export default function AdminNewsletterPage() {
   };
 
   const handleSend = async (id: number) => {
-    if (!confirm('Send this newsletter to all confirmed subscribers?')) return;
+    const ok = await confirmAction({
+      title: 'Send newsletter',
+      message: 'Send this newsletter to all confirmed subscribers?',
+      confirmLabel: 'Send Now',
+    });
+    if (!ok) return;
     try {
       await api.adminSendNewsletterIssue(id);
+      notify('Newsletter queued for sending.', 'success');
       loadIssues();
     } catch (err: unknown) {
-      alert(getApiErrorMessage(err, 'Failed to send'));
+      notify(getApiErrorMessage(err, 'Failed to send'), 'error');
     }
   };
 
   const handleSchedule = async (id: number, scheduledFor: string) => {
-    if (!confirm('Schedule this newsletter?')) return;
+    const ok = await confirmAction({
+      title: 'Schedule newsletter',
+      message: `Schedule this newsletter for ${scheduledFor}?`,
+      confirmLabel: 'Schedule',
+    });
+    if (!ok) return;
     try {
       await api.adminScheduleNewsletterIssue(id, scheduledFor);
+      notify('Newsletter scheduled.', 'success');
       loadIssues();
     } catch (err: unknown) {
-      alert(getApiErrorMessage(err, 'Failed to schedule'));
+      notify(getApiErrorMessage(err, 'Failed to schedule'), 'error');
     }
   };
 
   const handleTestSend = async (id: number) => {
-    const email = prompt('Test email address:');
+    const email = await promptInput({
+      title: 'Send test email',
+      label: 'Test email address',
+      placeholder: 'you@example.com',
+      confirmLabel: 'Send Test',
+    });
     if (!email) return;
     try {
       await api.adminTestSendNewsletterIssue(id, email);
-      alert('Test email sent (logged only)');
+      notify('Test email sent (logged only).', 'success');
     } catch (err: unknown) {
-      alert(getApiErrorMessage(err, 'Failed to send test'));
+      notify(getApiErrorMessage(err, 'Failed to send test'), 'error');
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this newsletter issue?')) return;
+    const ok = await confirmAction({
+      title: 'Delete newsletter issue',
+      message: 'Delete this newsletter issue?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeleteNewsletterIssue(id);
+      notify('Newsletter issue deleted.', 'success');
       loadIssues();
     } catch (err: unknown) {
-      alert(getApiErrorMessage(err, 'Failed to delete'));
+      notify(getApiErrorMessage(err, 'Failed to delete'), 'error');
     }
   };
 
@@ -230,8 +256,13 @@ export default function AdminNewsletterPage() {
                                 Send Now
                               </button>
                               <button
-                                onClick={() => {
-                                  const when = prompt('Schedule for (YYYY-MM-DD HH:MM):', new Date(Date.now() + 3600000).toISOString().slice(0, 16));
+                                onClick={async () => {
+                                  const when = await promptInput({
+                                    title: 'Schedule newsletter',
+                                    label: 'Schedule for (YYYY-MM-DD HH:MM)',
+                                    defaultValue: new Date(Date.now() + 3600000).toISOString().slice(0, 16),
+                                    confirmLabel: 'Continue',
+                                  });
                                   if (when) handleSchedule(issue.id, when);
                                 }}
                                 className="btn btn-secondary text-sm py-1 px-3"

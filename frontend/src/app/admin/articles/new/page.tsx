@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
 import { api, getApiErrorMessage } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 // HTML form inputs always hand back strings; coerce them to the types the API expects.
 const optionalId = z.preprocess(
@@ -74,6 +75,7 @@ interface MediaOption {
 
 export default function NewArticlePage() {
   const router = useRouter();
+  const { notify } = useAdminFeedback();
   const [categories, setCategories] = useState<NamedOption[]>([]);
   const [tags, setTags] = useState<NamedOption[]>([]);
   const [publications, setPublications] = useState<NamedOption[]>([]);
@@ -150,7 +152,7 @@ export default function NewArticlePage() {
       router.refresh();
     } catch (error: unknown) {
       console.error('Failed to create article:', error);
-      alert(getApiErrorMessage(error, 'Failed to create article'));
+      notify(getApiErrorMessage(error, 'Failed to create article'), 'error');
     } finally {
       setSaving(false);
     }

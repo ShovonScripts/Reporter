@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { AdminFeedbackProvider } from '@/components/admin/AdminFeedbackProvider';
 
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: 'layout-dashboard' },
@@ -148,7 +149,7 @@ export default function AdminLayout({
 
         {/* Main content */}
         <main className="flex-1 p-4 md:p-8 overflow-x-hidden">
-          {children}
+          <AdminFeedbackProvider>{children}</AdminFeedbackProvider>
         </main>
       </div>
     </div>

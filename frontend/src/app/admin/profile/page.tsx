@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, getApiErrorMessage } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 type Kind = 'career' | 'education' | 'recognition';
 
@@ -25,6 +26,7 @@ const kindLabels: Record<Kind, string> = {
 };
 
 export default function AdminProfilePage() {
+  const { confirmAction } = useAdminFeedback();
   const [entries, setEntries] = useState<ProfileEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeKind, setActiveKind] = useState<Kind>('career');
@@ -124,7 +126,13 @@ export default function AdminProfilePage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this entry?')) return;
+    const ok = await confirmAction({
+      title: 'Delete profile entry',
+      message: 'Delete this entry?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeleteProfileEntry(id);
       loadEntries();

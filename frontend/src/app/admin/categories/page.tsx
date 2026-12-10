@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface Category {
   id: number;
@@ -12,6 +13,7 @@ interface Category {
 }
 
 export default function AdminCategoriesPage() {
+  const { confirmAction } = useAdminFeedback();
   const [categories, setCategories] = useState<Category[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,7 +88,13 @@ export default function AdminCategoriesPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this category?')) return;
+    const ok = await confirmAction({
+      title: 'Delete category',
+      message: 'Delete this category?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeleteCategory(id);
       loadCategories();

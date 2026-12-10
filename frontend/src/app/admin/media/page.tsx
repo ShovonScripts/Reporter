@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useRef } from 'react';
 import { api, PaginationMeta } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface MediaItem {
   id: number;
@@ -19,6 +20,7 @@ interface MediaItem {
 }
 
 export default function AdminMediaPage() {
+  const { notify, confirmAction } = useAdminFeedback();
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,9 +70,10 @@ export default function AdminMediaPage() {
         await api.adminUploadMedia(file);
       }
       loadMedia();
+      notify('Media uploaded.', 'success');
     } catch (error) {
       console.error('Upload failed:', error);
-      alert('Upload failed. Please try again.');
+      notify('Upload failed. Please try again.', 'error');
     } finally {
       setUploading(false);
     }
@@ -86,7 +89,13 @@ export default function AdminMediaPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this media file? This cannot be undone.')) return;
+    const ok = await confirmAction({
+      title: 'Delete media file',
+      message: 'Delete this media file? This cannot be undone.',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeleteMedia(id);
       loadMedia();

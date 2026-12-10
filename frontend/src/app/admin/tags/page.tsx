@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface Tag {
   id: number;
@@ -10,6 +11,7 @@ interface Tag {
 }
 
 export default function AdminTagsPage() {
+  const { confirmAction } = useAdminFeedback();
   const [tags, setTags] = useState<Tag[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -77,7 +79,13 @@ export default function AdminTagsPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Delete this tag?')) return;
+    const ok = await confirmAction({
+      title: 'Delete tag',
+      message: 'Delete this tag?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeleteTag(id);
       loadTags();

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api, PaginationMeta } from '@/lib/api';
+import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface Subscriber {
   id: number;
@@ -21,6 +22,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function AdminSubscribersPage() {
+  const { notify, confirmAction } = useAdminFeedback();
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,7 +60,7 @@ export default function AdminSubscribersPage() {
       const response = await api.adminExportSubscribers(filters.status || undefined);
       const data = response.data;
       if (!data.length) {
-        alert('No subscribers to export');
+        notify('No subscribers to export.', 'info');
         return;
       }
 
@@ -83,7 +85,13 @@ export default function AdminSubscribersPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Remove this subscriber?')) return;
+    const ok = await confirmAction({
+      title: 'Remove subscriber',
+      message: 'Remove this subscriber?',
+      confirmLabel: 'Remove',
+      destructive: true,
+    });
+    if (!ok) return;
     try {
       await api.adminDeleteSubscriber(id);
       loadSubscribers();

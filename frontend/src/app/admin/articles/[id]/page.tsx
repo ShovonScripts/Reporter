@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
+import RichTextEditor from '@/components/admin/RichTextEditor';
 
 interface ArticleRecord {
   id: number;
@@ -295,11 +296,10 @@ export default function EditArticlePage() {
 
       {article.type === 'internal' && (
         <section className="card p-6 space-y-4">
-          <h3 className="font-bold">Article Content (HTML)</h3>
-          <textarea
-            className="input min-h-[400px] font-mono text-sm"
+          <h3 className="font-bold">Article Content</h3>
+          <RichTextEditor
             value={article.body_html ?? ''}
-            onChange={(e) => setField('body_html', e.target.value)}
+            onChange={(html) => setField('body_html', html)}
           />
         </section>
       )}

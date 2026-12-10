@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
 import { api, getApiErrorMessage } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
+import RichTextEditor from '@/components/admin/RichTextEditor';
 
 // HTML form inputs always hand back strings; coerce them to the types the API expects.
 const optionalId = z.preprocess(
@@ -84,6 +85,7 @@ export default function NewArticlePage() {
   const [saving, setSaving] = useState(false);
 
   const {
+    control,
     register,
     handleSubmit,
     watch,
@@ -265,15 +267,17 @@ export default function NewArticlePage() {
         {type === 'internal' && (
           <div className="card p-6 space-y-4">
             <h3 className="font-bold">Article Content</h3>
-            <div className="border border-hairline rounded-none p-4 bg-white min-h-[400px]">
-              {/* TipTap editor would go here */}
-              <textarea
-                {...register('body_html')}
-                className="w-full min-h-[400px] font-serif text-ink resize-none border-none focus:outline-none"
-                placeholder="Write your article content here (HTML)..."
-              />
-              <p className="text-sm text-muted mt-2">TipTap rich text editor will be integrated here. For now, enter HTML directly.</p>
-            </div>
+            <Controller
+              name="body_html"
+              control={control}
+              render={({ field }) => (
+                <RichTextEditor
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  placeholder="Write your article content..."
+                />
+              )}
+            />
             {errors.body_html && <p className="text-red-600 text-sm">{errors.body_html.message}</p>}
           </div>
         )}

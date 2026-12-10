@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { AdminFeedbackProvider } from '@/components/admin/AdminFeedbackProvider';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -108,7 +109,8 @@ export default function AdminLayout({
             </Link>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <a
               href="/"
               target="_blank"

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, Search, X } from 'lucide-react';
 import SearchCommandModal from '@/components/SearchCommandModal';
+import ThemeToggle from '@/components/ThemeToggle';
 
 interface SiteHeaderProps {
   journalistName?: string;
@@ -73,10 +74,12 @@ export default function SiteHeader({
                 ⌘K
               </kbd>
             </button>
+            <ThemeToggle className="ml-1 min-h-[40px] min-w-[40px]" />
           </nav>
 
           {/* Mobile Controls */}
           <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle className="p-2.5" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}

@@ -207,20 +207,20 @@ export default async function HomePage() {
         </section>
 
         {/* Dark Obsidian Case Files Band */}
-        <section id="case-files" className="bg-ink text-paper py-16 md:py-20">
+        <section id="case-files" className="bg-obsidian text-obsidian-ink py-16 md:py-20">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
               <div>
-                <h2 className="font-serif text-3xl md:text-4xl font-medium text-paper">
+                <h2 className="font-serif text-3xl md:text-4xl font-medium text-obsidian-ink">
                   Case files
                 </h2>
-                <p className="text-paper/70 text-base mt-2 max-w-xl">
+                <p className="text-obsidian-ink/70 text-base mt-2 max-w-xl">
                   {caseFilesIntro}
                 </p>
               </div>
               <Link
                 href="/archive?type=case-files"
-                className="text-sm font-medium text-paper/90 hover:text-paper inline-flex items-center gap-1"
+                className="text-sm font-medium text-obsidian-ink/90 hover:text-obsidian-ink inline-flex items-center gap-1"
               >
                 <span>View all dossiers</span>
                 <ArrowRight className="w-4 h-4" />
@@ -228,7 +228,7 @@ export default async function HomePage() {
             </div>
 
             {featuredCaseFiles.length === 0 ? (
-              <p className="text-paper/60 text-sm">No published case files yet.</p>
+              <p className="text-obsidian-ink/60 text-sm">No published case files yet.</p>
             ) : (
               <div className="grid gap-6 md:grid-cols-2">
                 {featuredCaseFiles.map((caseFile) => (
@@ -406,26 +406,26 @@ function CaseFileCard({ caseFile }: { caseFile: CaseFileSummary }) {
           <span
             className={`px-3 py-1 rounded-full font-medium ${
               status === 'complete'
-                ? 'bg-white/10 text-paper/80'
+                ? 'bg-white/10 text-obsidian-ink/80'
                 : 'bg-accent text-white'
             }`}
           >
             {status === 'complete' ? 'Complete' : 'Ongoing'}
           </span>
-          {period && <time className="text-paper/60">{period}</time>}
+          {period && <time className="text-obsidian-ink/60">{period}</time>}
         </div>
-        <h3 className="font-serif text-2xl font-medium leading-snug mb-2 text-paper">
+        <h3 className="font-serif text-2xl font-medium leading-snug mb-2 text-obsidian-ink">
           <Link href={`/case-files/${caseFile.slug}`} className="hover:opacity-85 transition-opacity">
             {caseFile.title}
           </Link>
         </h3>
-        {caseFile.deck && <p className="text-paper/70 text-sm leading-relaxed mb-6">{caseFile.deck}</p>}
+        {caseFile.deck && <p className="text-obsidian-ink/70 text-sm leading-relaxed mb-6">{caseFile.deck}</p>}
       </div>
 
       <div className="pt-4 border-t border-white/10 text-sm font-medium">
         <Link
           href={`/case-files/${caseFile.slug}`}
-          className="text-paper hover:opacity-80 inline-flex items-center gap-1.5"
+          className="text-obsidian-ink hover:opacity-80 inline-flex items-center gap-1.5"
         >
           <span>Open dossier</span>
           <ArrowRight className="w-4 h-4" />

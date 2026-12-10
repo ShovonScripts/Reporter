@@ -65,11 +65,11 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
       <SiteHeader journalistName={journalistName} activeNav="case-files" />
 
       {/* Dark Obsidian Dossier Header */}
-      <header className="bg-ink text-paper py-14 md:py-20">
+      <header className="bg-obsidian text-obsidian-ink py-14 md:py-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <Link
             href="/archive?type=case-files"
-            className="text-sm text-paper/70 hover:text-paper inline-flex items-center gap-1.5 mb-6"
+            className="text-sm text-obsidian-ink/70 hover:text-obsidian-ink inline-flex items-center gap-1.5 mb-6"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>All case files</span>
@@ -78,19 +78,19 @@ export default async function CaseFilePage({ params }: CaseFilePageProps) {
           <div className="flex flex-wrap items-center gap-3 mb-5 text-xs">
             <span
               className={`px-3 py-1 rounded-full font-medium ${
-                isComplete ? 'bg-white/10 text-paper/80' : 'bg-accent text-white'
+                isComplete ? 'bg-white/10 text-obsidian-ink/80' : 'bg-accent text-white'
               }`}
             >
               {isComplete ? 'Case complete' : 'Ongoing investigation'}
             </span>
-            {period && <span className="text-paper/65">{period}</span>}
+            {period && <span className="text-obsidian-ink/65">{period}</span>}
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-paper mb-4 max-w-4xl">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-obsidian-ink mb-4 max-w-4xl">
             {caseFile.title}
           </h1>
           {caseFile.deck && (
-            <p className="text-lg md:text-xl text-paper/75 leading-relaxed max-w-2xl">
+            <p className="text-lg md:text-xl text-obsidian-ink/75 leading-relaxed max-w-2xl">
               {caseFile.deck}
             </p>
           )}

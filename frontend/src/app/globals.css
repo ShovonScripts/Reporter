@@ -1,19 +1,49 @@
 @import "tailwindcss";
 
-/* Atmospheric Editorial Design System */
-@theme {
-  --color-paper: #FAF9F6;
-  --color-manila: #F1EFEA;
-  --color-ink: #0E0E0E;
-  --color-muted: #62605C;
-  --color-hairline: #E5E2DC;
+/* Atmospheric Editorial Design System (Light & Dark) */
+:root {
+  --bg-paper: #FAF9F6;
+  --bg-manila: #F1EFEA;
+  --bg-elevated: #FFFFFF;
+  --text-ink: #0E0E0E;
+  --text-muted: #62605C;
+  --border-hairline: #E5E2DC;
   --color-accent: #1D3557;
+  --bg-obsidian: #0E0E0E;
+  --text-obsidian: #FAF9F6;
+  --ring-accent: rgba(29, 53, 87, 0.14);
+}
+
+html.dark {
+  --bg-paper: #0D0D0D;
+  --bg-manila: #171717;
+  --bg-elevated: #1F1F1F;
+  --text-ink: #F4F2ED;
+  --text-muted: #A09C94;
+  --border-hairline: #2A2926;
+  --color-accent: #7BA4E0;
+  --bg-obsidian: #151515;
+  --text-obsidian: #F4F2ED;
+  --ring-accent: rgba(123, 164, 224, 0.22);
+  color-scheme: dark;
+}
+
+@theme {
+  --color-paper: var(--bg-paper);
+  --color-manila: var(--bg-manila);
+  --color-surface: var(--bg-elevated);
+  --color-ink: var(--text-ink);
+  --color-muted: var(--text-muted);
+  --color-hairline: var(--border-hairline);
+  --color-obsidian: var(--bg-obsidian);
+  --color-obsidian-ink: var(--text-obsidian);
+  --color-accent: var(--color-accent);
 
   /* Semantic mappings */
-  --color-background: var(--color-paper);
-  --color-foreground: var(--color-ink);
-  --color-muted-foreground: var(--color-muted);
-  --color-border: var(--color-hairline);
+  --color-background: var(--bg-paper);
+  --color-foreground: var(--text-ink);
+  --color-muted-foreground: var(--text-muted);
+  --color-border: var(--border-hairline);
   --color-primary: var(--color-accent);
   --color-primary-foreground: #FFFFFF;
 
@@ -31,16 +61,17 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--bg-paper);
+    color: var(--text-ink);
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--bg-paper);
+    color: var(--text-ink);
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.65;
+    transition: background-color 0.22s ease, color 0.22s ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -71,7 +102,7 @@
 
   hr {
     border: 0;
-    border-top: 1px solid var(--color-hairline);
+    border-top: 1px solid var(--border-hairline);
     margin: 2rem 0;
   }
 
@@ -92,6 +123,17 @@
   }
 }
 
+/* Dark-mode surface adaptation for legacy bg-white utility classes */
+html.dark .bg-white {
+  background-color: var(--bg-elevated);
+}
+
+html.dark .bg-white\/80,
+html.dark .bg-white\/70,
+html.dark .bg-white\/50 {
+  background-color: rgba(31, 31, 31, 0.8);
+}
+
 @layer components {
   .article-column {
     max-width: var(--spacing-article);
@@ -100,8 +142,8 @@
   }
 
   .editorial-card {
-    background-color: #FFFFFF;
-    border: 1px solid var(--color-hairline);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
     border-radius: 1rem;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
@@ -110,8 +152,8 @@
 
   .editorial-card:hover {
     transform: translateY(-2px);
-    border-color: #D2CEC5;
-    box-shadow: 0 16px 40px -16px rgba(14, 14, 14, 0.09);
+    border-color: var(--text-muted);
+    box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.16);
   }
 
   /* Modern Studio & Editorial Buttons */
@@ -131,25 +173,26 @@
   }
 
   .btn-primary {
-    background-color: var(--color-ink);
-    color: #FFFFFF;
-    border-color: var(--color-ink);
+    background-color: var(--text-ink);
+    color: var(--bg-paper);
+    border-color: var(--text-ink);
   }
 
   .btn-primary:hover {
     background-color: var(--color-accent);
     border-color: var(--color-accent);
+    color: #FFFFFF;
   }
 
   .btn-secondary {
-    background-color: #FFFFFF;
-    color: var(--color-ink);
-    border-color: var(--color-hairline);
+    background-color: var(--bg-elevated);
+    color: var(--text-ink);
+    border-color: var(--border-hairline);
   }
 
   .btn-secondary:hover {
-    background-color: var(--color-manila);
-    border-color: #CFCBC2;
+    background-color: var(--bg-manila);
+    border-color: var(--text-muted);
   }
 
   .btn-accent {
@@ -168,21 +211,21 @@
     padding: 0.6875rem 0.9375rem;
     font-family: var(--font-sans);
     font-size: 0.9375rem;
-    color: var(--color-ink);
-    background-color: #FFFFFF;
-    border: 1px solid var(--color-hairline);
+    color: var(--text-ink);
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-hairline);
     border-radius: 0.625rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .input:focus {
     outline: none;
-    border-color: var(--color-ink);
-    box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.12);
+    border-color: var(--text-ink);
+    box-shadow: 0 0 0 3px var(--ring-accent);
   }
 
   .input::placeholder {
-    color: #9A968E;
+    color: var(--text-muted);
   }
 
   .label {
@@ -190,20 +233,20 @@
     font-family: var(--font-sans);
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--text-ink);
     margin-bottom: 0.45rem;
   }
 
   .card {
-    border: 1px solid var(--color-hairline);
+    border: 1px solid var(--border-hairline);
     border-radius: 1rem;
     padding: 1.5rem;
-    background-color: #FFFFFF;
+    background-color: var(--bg-elevated);
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .card:hover {
-    border-color: #D2CEC5;
+    border-color: var(--text-muted);
   }
 
   .badge {
@@ -214,14 +257,14 @@
     font-size: 0.75rem;
     font-weight: 500;
     border-radius: 9999px;
-    border: 1px solid var(--color-hairline);
+    border: 1px solid var(--border-hairline);
   }
 
   /* Editorial Long-Read Prose */
   .editorial-prose {
     font-family: var(--font-serif);
     font-size: 1.25rem;
-    color: var(--color-ink);
+    color: var(--text-ink);
     line-height: 1.75;
   }
 
@@ -266,12 +309,12 @@
 
   .editorial-prose blockquote {
     border-left: 3px solid var(--color-accent);
-    background-color: var(--color-manila);
+    background-color: var(--bg-manila);
     border-radius: 0 0.75rem 0.75rem 0;
     padding: 1.25rem 1.5rem;
     margin: 2em 0;
     font-style: italic;
-    color: var(--color-ink);
+    color: var(--text-ink);
   }
 
   .editorial-prose ul,
@@ -294,7 +337,7 @@
 
   .editorial-prose hr {
     border: 0;
-    border-top: 1px solid var(--color-hairline);
+    border-top: 1px solid var(--border-hairline);
     margin: 2.5rem 0;
   }
 
@@ -306,7 +349,7 @@
     line-height: 0.82;
     padding-top: 0.15rem;
     padding-right: 0.7rem;
-    color: var(--color-ink);
+    color: var(--text-ink);
   }
 }
 

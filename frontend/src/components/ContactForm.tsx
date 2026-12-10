@@ -1,7 +1,8 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { api } from '@/lib/api';
+import { Send } from 'lucide-react';
+import { api, getApiErrorMessage } from '@/lib/api';
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
 
@@ -39,18 +40,18 @@ export default function ContactForm() {
       setEmail('');
       setMessage('');
     } catch (error) {
-      const axiosError = error as { response?: { data?: { message?: string; errors?: Record<string, string[]> } } };
+      const axiosError = error as { response?: { data?: { errors?: Record<string, string[]> } } };
       const firstError = axiosError.response?.data?.errors
         ? Object.values(axiosError.response.data.errors)[0]?.[0]
         : undefined;
 
       setStatus('error');
-      setFeedback(firstError || axiosError.response?.data?.message || 'Message could not be sent. Please try again.');
+      setFeedback(firstError || getApiErrorMessage(error, 'Message could not be sent. Please try again.'));
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <input
         type="text"
         name="honeypot"
@@ -62,57 +63,72 @@ export default function ContactForm() {
         aria-hidden="true"
       />
 
-      <div>
-        <label htmlFor="contact-name" className="block text-sm font-medium mb-1">Name</label>
-        <input
-          id="contact-name"
-          type="text"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          className="w-full px-3 py-2 border border-hairline bg-white focus:outline-none focus:border-ink"
-          maxLength={255}
-          required
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="contact-name" className="label">Name</label>
+          <input
+            id="contact-name"
+            type="text"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Your name"
+            className="input"
+            maxLength={255}
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="contact-email" className="label">Email</label>
+          <input
+            id="contact-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="you@example.com"
+            className="input"
+            maxLength={255}
+            required
+          />
+        </div>
       </div>
 
       <div>
-        <label htmlFor="contact-email" className="block text-sm font-medium mb-1">Email</label>
-        <input
-          id="contact-email"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className="w-full px-3 py-2 border border-hairline bg-white focus:outline-none focus:border-ink"
-          maxLength={255}
-          required
-        />
-      </div>
-
-      <div>
-        <label htmlFor="contact-message" className="block text-sm font-medium mb-1">Message</label>
+        <label htmlFor="contact-message" className="label">Message</label>
         <textarea
           id="contact-message"
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={6}
-          className="w-full px-3 py-2 border border-hairline bg-white focus:outline-none focus:border-ink"
+          placeholder="Share your tip, correction, or inquiry..."
+          className="input min-h-[150px] resize-y"
           maxLength={10000}
           required
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={status === 'sending'}
-        className="px-6 py-2 bg-ink text-white hover:bg-muted transition-colors disabled:opacity-60"
-      >
-        {status === 'sending' ? 'Sending...' : 'Send Message'}
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+        <button
+          type="submit"
+          disabled={status === 'sending'}
+          className="btn btn-primary rounded-full px-6 disabled:opacity-60"
+        >
+          <Send className="w-4 h-4" />
+          <span>{status === 'sending' ? 'Sending...' : 'Send message'}</span>
+        </button>
+      </div>
 
       {feedback && (
-        <p className={`text-sm ${status === 'success' ? 'text-green-700' : 'text-red-600'}`} role="status">
+        <div
+          role="status"
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            status === 'success'
+              ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+              : 'border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300'
+          }`}
+        >
           {feedback}
-        </p>
+        </div>
       )}
     </form>
   );

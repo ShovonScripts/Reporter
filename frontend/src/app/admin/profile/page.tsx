@@ -192,14 +192,14 @@ export default function AdminProfilePage() {
 
       {/* Kind tabs */}
       <div className="card p-2">
-        <div className="flex gap-1" role="tablist">
+        <div className="flex gap-2" role="tablist">
           {(['career', 'education', 'recognition'] as Kind[]).map((kind) => (
             <button
               key={kind}
               onClick={() => setActiveKind(kind)}
-              className={`px-4 py-2 text-sm font-medium rounded-none transition-colors ${
+              className={`px-4 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer ${
                 activeKind === kind
-                  ? 'bg-ink text-white'
+                  ? 'bg-ink text-paper'
                   : 'text-muted hover:bg-manila hover:text-ink'
               }`}
               role="tab"

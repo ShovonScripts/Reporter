@@ -1,9 +1,24 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import LinkExtension from '@tiptap/extension-link';
+import {
+  Bold,
+  Heading2,
+  Heading3,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Minus,
+  Quote,
+  Redo2,
+  RemoveFormatting,
+  Undo2,
+  Unlink,
+} from 'lucide-react';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
 
 interface RichTextEditorProps {
@@ -39,7 +54,7 @@ export default function RichTextEditor({
     editorProps: {
       attributes: {
         class:
-          'min-h-[380px] p-4 font-serif text-ink leading-relaxed focus:outline-none prose max-w-none',
+          'min-h-[360px] p-5 font-serif text-ink leading-relaxed focus:outline-none max-w-none',
         'aria-label': placeholder,
       },
     },
@@ -55,9 +70,21 @@ export default function RichTextEditor({
     }
   }, [editor, value]);
 
+  const stats = useMemo(() => {
+    const plain = (value || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const words = plain ? plain.split(' ').length : 0;
+    const chars = plain.length;
+    const minutes = words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
+    return { words, chars, minutes };
+  }, [value]);
+
   if (!editor) {
     return (
-      <div className="border border-hairline bg-white min-h-[420px] p-4 text-sm text-muted font-sans">
+      <div className="rounded-xl border border-hairline bg-white min-h-[430px] p-5 text-sm text-muted font-sans">
         Loading editor...
       </div>
     );
@@ -82,104 +109,175 @@ export default function RichTextEditor({
     editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run();
   };
 
-  const buttonClass = (active: boolean) =>
-    `px-2.5 py-1.5 text-xs font-mono border transition-colors cursor-pointer ${
+  const toolBtn = (active: boolean) =>
+    `p-2 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center ${
       active
-        ? 'bg-ink text-paper border-ink'
-        : 'bg-white text-ink border-hairline hover:border-ink'
+        ? 'bg-ink text-paper'
+        : 'text-muted hover:text-ink hover:bg-manila'
     }`;
 
   return (
-    <div className="border border-hairline bg-white">
+    <div className="rounded-xl border border-hairline bg-white overflow-hidden transition-all focus-within:border-ink focus-within:ring-2 focus-within:ring-accent/15">
+      {/* Toolbar */}
       <div
         role="toolbar"
         aria-label="Formatting"
-        className="flex flex-wrap items-center gap-1.5 p-2.5 border-b border-hairline bg-manila/60"
+        className="flex flex-wrap items-center gap-1 px-3 py-2 border-b border-hairline bg-manila/50"
       >
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={buttonClass(editor.isActive('heading', { level: 2 }))}
+          className={toolBtn(editor.isActive('heading', { level: 2 }))}
+          title="Heading 2"
+          aria-label="Heading 2"
         >
-          H2
+          <Heading2 className="w-4 h-4" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={buttonClass(editor.isActive('heading', { level: 3 }))}
+          className={toolBtn(editor.isActive('heading', { level: 3 }))}
+          title="Heading 3"
+          aria-label="Heading 3"
         >
-          H3
+          <Heading3 className="w-4 h-4" />
         </button>
+
+        <span className="w-px h-5 bg-hairline mx-1" aria-hidden="true" />
+
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
-          className={buttonClass(editor.isActive('bold'))}
+          className={toolBtn(editor.isActive('bold'))}
+          title="Bold"
+          aria-label="Bold"
         >
-          Bold
+          <Bold className="w-4 h-4" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={buttonClass(editor.isActive('italic'))}
+          className={toolBtn(editor.isActive('italic'))}
+          title="Italic"
+          aria-label="Italic"
         >
-          Italic
+          <Italic className="w-4 h-4" />
         </button>
         <button
           type="button"
           onClick={handleSetLink}
-          className={buttonClass(editor.isActive('link'))}
+          className={toolBtn(editor.isActive('link'))}
+          title="Insert or edit link"
+          aria-label="Insert or edit link"
         >
-          Link
+          <Link2 className="w-4 h-4" />
         </button>
+        {editor.isActive('link') && (
+          <button
+            type="button"
+            onClick={() => editor.chain().focus().unsetLink().run()}
+            className={toolBtn(false)}
+            title="Remove link"
+            aria-label="Remove link"
+          >
+            <Unlink className="w-4 h-4" />
+          </button>
+        )}
+
+        <span className="w-px h-5 bg-hairline mx-1" aria-hidden="true" />
+
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={buttonClass(editor.isActive('bulletList'))}
+          className={toolBtn(editor.isActive('bulletList'))}
+          title="Bullet list"
+          aria-label="Bullet list"
         >
-          Bullets
+          <List className="w-4 h-4" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={buttonClass(editor.isActive('orderedList'))}
+          className={toolBtn(editor.isActive('orderedList'))}
+          title="Numbered list"
+          aria-label="Numbered list"
         >
-          Numbered
+          <ListOrdered className="w-4 h-4" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={buttonClass(editor.isActive('blockquote'))}
+          className={toolBtn(editor.isActive('blockquote'))}
+          title="Blockquote"
+          aria-label="Blockquote"
         >
-          Quote
+          <Quote className="w-4 h-4" />
         </button>
         <button
           type="button"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          className={buttonClass(false)}
+          className={toolBtn(false)}
+          title="Horizontal divider"
+          aria-label="Horizontal divider"
         >
-          Rule
+          <Minus className="w-4 h-4" />
         </button>
-        <div className="ml-auto flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+          className={toolBtn(false)}
+          title="Clear formatting"
+          aria-label="Clear formatting"
+        >
+          <RemoveFormatting className="w-4 h-4" />
+        </button>
+
+        <div className="ml-auto flex items-center gap-1">
           <button
             type="button"
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().undo()}
-            className={`${buttonClass(false)} disabled:opacity-40`}
+            className={`${toolBtn(false)} disabled:opacity-35`}
+            title="Undo"
+            aria-label="Undo"
           >
-            Undo
+            <Undo2 className="w-4 h-4" />
           </button>
           <button
             type="button"
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().redo()}
-            className={`${buttonClass(false)} disabled:opacity-40`}
+            className={`${toolBtn(false)} disabled:opacity-35`}
+            title="Redo"
+            aria-label="Redo"
           >
-            Redo
+            <Redo2 className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      <EditorContent editor={editor} />
+      {/* Editor Canvas */}
+      <div
+        className="tiptap-editor relative cursor-text bg-paper/40"
+        onClick={() => editor.chain().focus().run()}
+      >
+        {editor.isEmpty && (
+          <p className="pointer-events-none absolute top-5 left-5 font-serif text-base text-muted/75 select-none">
+            {placeholder}
+          </p>
+        )}
+        <EditorContent editor={editor} />
+      </div>
+
+      {/* Status Footer */}
+      <div className="px-4 py-2 border-t border-hairline bg-manila/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted font-sans">
+        <div className="flex items-center gap-3">
+          <span>{stats.words.toLocaleString()} words</span>
+          <span>·</span>
+          <span>{stats.chars.toLocaleString()} characters</span>
+        </div>
+        {stats.minutes > 0 && <span>~{stats.minutes} min read</span>}
+      </div>
     </div>
   );
 }

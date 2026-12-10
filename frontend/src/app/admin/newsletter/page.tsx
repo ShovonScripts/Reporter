@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { format } from 'date-fns';
 import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
 import { useAdminFeedback } from '@/components/admin/AdminFeedbackProvider';
@@ -70,6 +69,19 @@ export default function AdminNewsletterPage() {
   const openCreate = () => {
     setEditing(null);
     setFormData({ subject: '', preview_text: '', body_html: '', status: 'draft', scheduled_for: '' });
+    setError('');
+    setDialogOpen(true);
+  };
+
+  const openEdit = (issue: NewsletterIssue) => {
+    setEditing(issue);
+    setFormData({
+      subject: issue.subject,
+      preview_text: issue.preview_text || '',
+      body_html: issue.body_html,
+      status: issue.status === 'sent' ? 'draft' : issue.status,
+      scheduled_for: issue.scheduled_for ? issue.scheduled_for.slice(0, 16) : '',
+    });
     setError('');
     setDialogOpen(true);
   };
@@ -224,9 +236,13 @@ export default function AdminNewsletterPage() {
                   issues.map((issue) => (
                     <tr key={issue.id} className="hover:bg-white/50">
                       <td className="px-4 py-4 max-w-md">
-                        <Link href={`/admin/newsletter/${issue.id}`} className="font-medium hover:underline">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(issue)}
+                          className="font-medium text-left hover:underline cursor-pointer"
+                        >
                           {issue.subject}
-                        </Link>
+                        </button>
                         {issue.preview_text && (
                           <p className="text-sm text-muted truncate mt-1">{issue.preview_text}</p>
                         )}
@@ -241,12 +257,13 @@ export default function AdminNewsletterPage() {
                       <td className="px-4 py-4 text-sm text-muted">{formatDate(issue.created_at)}</td>
                       <td className="px-4 py-4 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <Link
-                            href={`/admin/newsletter/${issue.id}`}
+                          <button
+                            type="button"
+                            onClick={() => openEdit(issue)}
                             className="btn btn-secondary text-sm py-1 px-3"
                           >
                             Edit
-                          </Link>
+                          </button>
                           {issue.status === 'draft' && (
                             <>
                               <button

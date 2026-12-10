@@ -281,16 +281,24 @@ class ApiClient {
     formData.append('file', file);
     if (data) {
       Object.entries(data).forEach(([key, value]) => {
-        formData.append(key, String(value));
+        if (value === undefined || value === null) return;
+        formData.append(key, typeof value === 'boolean' ? (value ? '1' : '0') : String(value));
       });
     }
     return this.client.post('/admin/media', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
+      headers: { 'Content-Type': undefined },
     });
   }
 
   async adminUpdateMedia(id: number, data: unknown) {
     return this.client.put(`/admin/media/${id}`, data);
+  }
+
+  async adminResizeMedia(
+    id: number,
+    data: { width?: number; height?: number; mode?: 'fit' | 'cover' | 'stretch' }
+  ) {
+    return this.client.post(`/admin/media/${id}/resize`, data);
   }
 
   async adminDeleteMedia(id: number) {

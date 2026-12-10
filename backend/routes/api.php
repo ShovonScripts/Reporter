@@ -81,6 +81,7 @@ Route::middleware(['auth:sanctum'])->prefix('admin')->group(function () {
 
     Route::apiResource('media', MediaController::class);
     Route::post('media/{id}/confirm-rights', [MediaController::class, 'confirmRights']);
+    Route::post('media/{id}/resize', [MediaController::class, 'resize']);
 
     Route::apiResource('categories', App\Http\Controllers\Admin\CategoryController::class);
     Route::apiResource('tags', App\Http\Controllers\Admin\TagController::class);

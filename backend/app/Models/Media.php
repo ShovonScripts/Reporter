@@ -59,7 +59,9 @@ class Media extends Model
 
     public function getUrlAttribute(): string
     {
-        return Storage::disk('public')->url($this->path);
+        $url = Storage::disk('public')->url($this->path);
+
+        return $this->updated_at ? $url.'?v='.$this->updated_at->timestamp : $url;
     }
 
     public function isImage(): bool

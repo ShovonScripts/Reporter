@@ -55,7 +55,7 @@ class ContactController extends Controller
     {
         $notificationEmail = SiteSetting::get('contact_notification_email');
 
-        if (!$notificationEmail) {
+        if (! $notificationEmail) {
             return;
         }
 

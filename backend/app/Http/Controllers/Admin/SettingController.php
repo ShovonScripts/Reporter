@@ -12,6 +12,7 @@ class SettingController extends Controller
     public function index(): JsonResponse
     {
         $settings = SiteSetting::allAsArray();
+
         return response()->json($settings);
     }
 
@@ -40,6 +41,7 @@ class SettingController extends Controller
         }
 
         $settings = SiteSetting::allAsArray();
+
         return response()->json($settings);
     }
 }

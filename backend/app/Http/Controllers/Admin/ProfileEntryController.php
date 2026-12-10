@@ -53,6 +53,7 @@ class ProfileEntryController extends Controller
     public function show(int $id): JsonResponse
     {
         $entry = ProfileEntry::findOrFail($id);
+
         return response()->json($entry);
     }
 

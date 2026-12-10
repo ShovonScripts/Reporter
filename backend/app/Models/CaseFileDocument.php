@@ -39,6 +39,7 @@ class CaseFileDocument extends Model
         if ($this->media) {
             return $this->media->url;
         }
+
         return $this->url ?? '';
     }
 }

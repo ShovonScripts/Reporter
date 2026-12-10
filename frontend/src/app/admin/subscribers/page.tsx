@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, PaginationMeta } from '@/lib/api';
 
 interface Subscriber {
   id: number;
@@ -22,7 +22,7 @@ const statusColors: Record<string, string> = {
 
 export default function AdminSubscribersPage() {
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ status: '', q: '', page: 1 });
 
@@ -63,7 +63,7 @@ export default function AdminSubscribersPage() {
       }
 
       const headers = ['email', 'confirmed_at', 'source', 'consent_text_version'];
-      const rows = data.map((s: any) => [
+      const rows = (data as Subscriber[]).map((s) => [
         s.email,
         s.confirmed_at || '',
         s.source || '',

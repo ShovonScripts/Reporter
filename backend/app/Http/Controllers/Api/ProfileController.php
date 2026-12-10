@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\SiteSetting;
 use App\Models\ProfileEntry;
+use App\Models\SiteSetting;
 use Illuminate\Http\JsonResponse;
 
 class ProfileController extends Controller

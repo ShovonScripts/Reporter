@@ -4,11 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CaseFile;
-use App\Models\Article;
-use App\Models\Media;
+use App\Models\CaseFileDocument;
 use App\Models\CaseFilePart;
 use App\Models\CaseFileTimeline;
-use App\Models\CaseFileDocument;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,7 +28,7 @@ class CaseFileController extends Controller
         if ($request->filled('q')) {
             $query->where(function ($q) use ($request) {
                 $q->where('title', 'like', "%{$request->q}%")
-                  ->orWhere('slug', 'like', "%{$request->q}%");
+                    ->orWhere('slug', 'like', "%{$request->q}%");
             });
         }
 
@@ -64,7 +62,7 @@ class CaseFileController extends Controller
             $originalSlug = $validated['slug'];
             $counter = 1;
             while (CaseFile::where('slug', $validated['slug'])->exists()) {
-                $validated['slug'] = $originalSlug . '-' . $counter++;
+                $validated['slug'] = $originalSlug.'-'.$counter++;
             }
         }
 
@@ -80,14 +78,14 @@ class CaseFileController extends Controller
             'ogMedia:id,path,mime,alt_text,credit,caption,rights_confirmed',
             'parts' => function ($query) {
                 $query->with('article:id,title,slug,type,summary,published_at,publication_id,original_url,archived_url')
-                      ->orderBy('position');
+                    ->orderBy('position');
             },
             'timeline' => function ($query) {
                 $query->orderBy('position');
             },
             'allDocuments' => function ($query) {
                 $query->with('media:id,path,mime,alt_text,credit,caption,rights_confirmed')
-                      ->orderBy('position');
+                    ->orderBy('position');
             },
         ])->findOrFail($id);
 
@@ -100,7 +98,7 @@ class CaseFileController extends Controller
 
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
-            'slug' => 'sometimes|string|max:255|unique:case_files,slug,' . $id,
+            'slug' => 'sometimes|string|max:255|unique:case_files,slug,'.$id,
             'deck' => 'nullable|string',
             'status' => ['sometimes', Rule::in(['draft', 'published'])],
             'case_status' => 'nullable|string|max:50',
@@ -261,7 +259,7 @@ class CaseFileController extends Controller
         ]);
 
         // Either media_id or url is required
-        if (!$request->media_id && !$request->url) {
+        if (! $request->media_id && ! $request->url) {
             return response()->json([
                 'message' => 'Either media_id or url is required.',
             ], 422);

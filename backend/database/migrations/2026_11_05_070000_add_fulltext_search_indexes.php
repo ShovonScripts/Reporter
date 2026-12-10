@@ -13,19 +13,19 @@ return new class extends Migration
     {
         $driver = DB::connection()->getDriverName();
 
-        if (!in_array($driver, ['mysql', 'mariadb'], true)) {
+        if (! in_array($driver, ['mysql', 'mariadb'], true)) {
             return;
         }
 
         try {
             DB::statement('ALTER TABLE articles ADD FULLTEXT articles_fulltext (title, summary)');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Index already exists.
         }
 
         try {
             DB::statement('ALTER TABLE case_files ADD FULLTEXT case_files_fulltext (title, deck, overview_html)');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Index already exists.
         }
     }
@@ -34,19 +34,19 @@ return new class extends Migration
     {
         $driver = DB::connection()->getDriverName();
 
-        if (!in_array($driver, ['mysql', 'mariadb'], true)) {
+        if (! in_array($driver, ['mysql', 'mariadb'], true)) {
             return;
         }
 
         try {
             DB::statement('ALTER TABLE articles DROP INDEX articles_fulltext');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Index does not exist.
         }
 
         try {
             DB::statement('ALTER TABLE case_files DROP INDEX case_files_fulltext');
-        } catch (\Throwable) {
+        } catch (Throwable) {
             // Index does not exist.
         }
     }

@@ -25,7 +25,7 @@ class SiteSetting extends Model
     public static function get(string $key, $default = null)
     {
         $setting = self::where('key', $key)->first();
-        if (!$setting) {
+        if (! $setting) {
             return $default;
         }
 

@@ -23,7 +23,7 @@ class SearchController extends Controller
         }
 
         $searchTerm = $query->value();
-        $like = '%' . $searchTerm . '%';
+        $like = '%'.$searchTerm.'%';
         $driver = DB::connection()->getDriverName();
         $supportsFullText = in_array($driver, ['mysql', 'mariadb'], true);
 
@@ -37,13 +37,13 @@ class SearchController extends Controller
 
         if ($supportsFullText) {
             $articlesQuery
-                ->whereRaw("MATCH(title, summary) AGAINST(? IN NATURAL LANGUAGE MODE)", [$searchTerm])
-                ->orderByRaw("MATCH(title, summary) AGAINST(? IN NATURAL LANGUAGE MODE) DESC", [$searchTerm]);
+                ->whereRaw('MATCH(title, summary) AGAINST(? IN NATURAL LANGUAGE MODE)', [$searchTerm])
+                ->orderByRaw('MATCH(title, summary) AGAINST(? IN NATURAL LANGUAGE MODE) DESC', [$searchTerm]);
         } else {
             $articlesQuery
                 ->where(function ($q) use ($like) {
                     $q->where('title', 'like', $like)
-                      ->orWhere('summary', 'like', $like);
+                        ->orWhere('summary', 'like', $like);
                 })
                 ->orderByDesc('published_at');
         }
@@ -70,7 +70,7 @@ class SearchController extends Controller
                         'credit' => $article->featuredMedia->credit,
                         'caption' => $article->featuredMedia->caption,
                     ] : null,
-                    'categories' => $article->categories->map(fn($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug]),
+                    'categories' => $article->categories->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug]),
                 ];
             });
 
@@ -82,14 +82,14 @@ class SearchController extends Controller
 
         if ($supportsFullText) {
             $caseFilesQuery
-                ->whereRaw("MATCH(title, deck, overview_html) AGAINST(? IN NATURAL LANGUAGE MODE)", [$searchTerm])
-                ->orderByRaw("MATCH(title, deck, overview_html) AGAINST(? IN NATURAL LANGUAGE MODE) DESC", [$searchTerm]);
+                ->whereRaw('MATCH(title, deck, overview_html) AGAINST(? IN NATURAL LANGUAGE MODE)', [$searchTerm])
+                ->orderByRaw('MATCH(title, deck, overview_html) AGAINST(? IN NATURAL LANGUAGE MODE) DESC', [$searchTerm]);
         } else {
             $caseFilesQuery
                 ->where(function ($q) use ($like) {
                     $q->where('title', 'like', $like)
-                      ->orWhere('deck', 'like', $like)
-                      ->orWhere('overview_html', 'like', $like);
+                        ->orWhere('deck', 'like', $like)
+                        ->orWhere('overview_html', 'like', $like);
                 })
                 ->orderByDesc('period_start');
         }

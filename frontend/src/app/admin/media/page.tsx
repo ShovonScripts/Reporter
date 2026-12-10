@@ -1,8 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, useRef } from 'react';
-import { format } from 'date-fns';
-import { api } from '@/lib/api';
+import { api, PaginationMeta } from '@/lib/api';
 
 interface MediaItem {
   id: number;
@@ -21,7 +20,7 @@ interface MediaItem {
 
 export default function AdminMediaPage() {
   const [media, setMedia] = useState<MediaItem[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [filters, setFilters] = useState({ q: '', page: 1 });

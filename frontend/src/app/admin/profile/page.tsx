@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, getApiErrorMessage } from '@/lib/api';
 
 type Kind = 'career' | 'education' | 'recognition';
 
@@ -118,12 +118,12 @@ export default function AdminProfilePage() {
 
       setDialogOpen(false);
       loadEntries();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save entry');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Failed to save entry'));
     }
   };
 
-  const handleDelete = async (id: number, kind: Kind) => {
+  const handleDelete = async (id: number) => {
     if (!confirm('Delete this entry?')) return;
     try {
       await api.adminDeleteProfileEntry(id);
@@ -267,7 +267,7 @@ export default function AdminProfilePage() {
                             Edit
                           </button>
                           <button
-                            onClick={() => handleDelete(entry.id, entry.kind)}
+                            onClick={() => handleDelete(entry.id)}
                             className="btn btn-secondary text-sm py-1 px-3 text-red-600 hover:bg-red-50"
                           >
                             Delete

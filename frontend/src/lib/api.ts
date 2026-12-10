@@ -90,7 +90,7 @@ class ApiClient {
     return this.client.get('/profile');
   }
 
-  async getArticles(params?: Record<string, any>) {
+  async getArticles(params?: Record<string, unknown>) {
     return this.client.get('/articles', { params });
   }
 
@@ -144,11 +144,11 @@ class ApiClient {
 
   // Admin API
   // Articles
-  async adminGetArticles(params?: Record<string, any>) {
+  async adminGetArticles(params?: Record<string, unknown>) {
     return this.client.get('/admin/articles', { params });
   }
 
-  async adminCreateArticle(data: any) {
+  async adminCreateArticle(data: unknown) {
     return this.client.post('/admin/articles', data);
   }
 
@@ -156,7 +156,7 @@ class ApiClient {
     return this.client.get(`/admin/articles/${id}`);
   }
 
-  async adminUpdateArticle(id: number, data: any) {
+  async adminUpdateArticle(id: number, data: unknown) {
     return this.client.put(`/admin/articles/${id}`, data);
   }
 
@@ -177,11 +177,11 @@ class ApiClient {
   }
 
   // Case Files
-  async adminGetCaseFiles(params?: Record<string, any>) {
+  async adminGetCaseFiles(params?: Record<string, unknown>) {
     return this.client.get('/admin/case-files', { params });
   }
 
-  async adminCreateCaseFile(data: any) {
+  async adminCreateCaseFile(data: unknown) {
     return this.client.post('/admin/case-files', data);
   }
 
@@ -189,7 +189,7 @@ class ApiClient {
     return this.client.get(`/admin/case-files/${id}`);
   }
 
-  async adminUpdateCaseFile(id: number, data: any) {
+  async adminUpdateCaseFile(id: number, data: unknown) {
     return this.client.put(`/admin/case-files/${id}`, data);
   }
 
@@ -198,11 +198,11 @@ class ApiClient {
   }
 
   // Case File Parts
-  async adminAddCaseFilePart(caseFileId: number, data: any) {
+  async adminAddCaseFilePart(caseFileId: number, data: unknown) {
     return this.client.post(`/admin/case-files/${caseFileId}/parts`, data);
   }
 
-  async adminUpdateCaseFilePart(caseFileId: number, partId: number, data: any) {
+  async adminUpdateCaseFilePart(caseFileId: number, partId: number, data: unknown) {
     return this.client.put(`/admin/case-files/${caseFileId}/parts/${partId}`, data);
   }
 
@@ -215,11 +215,11 @@ class ApiClient {
   }
 
   // Case File Timeline
-  async adminAddCaseFileTimeline(caseFileId: number, data: any) {
+  async adminAddCaseFileTimeline(caseFileId: number, data: unknown) {
     return this.client.post(`/admin/case-files/${caseFileId}/timeline`, data);
   }
 
-  async adminUpdateCaseFileTimeline(caseFileId: number, eventId: number, data: any) {
+  async adminUpdateCaseFileTimeline(caseFileId: number, eventId: number, data: unknown) {
     return this.client.put(`/admin/case-files/${caseFileId}/timeline/${eventId}`, data);
   }
 
@@ -228,11 +228,11 @@ class ApiClient {
   }
 
   // Case File Documents
-  async adminAddCaseFileDocument(caseFileId: number, data: any) {
+  async adminAddCaseFileDocument(caseFileId: number, data: unknown) {
     return this.client.post(`/admin/case-files/${caseFileId}/documents`, data);
   }
 
-  async adminUpdateCaseFileDocument(caseFileId: number, docId: number, data: any) {
+  async adminUpdateCaseFileDocument(caseFileId: number, docId: number, data: unknown) {
     return this.client.put(`/admin/case-files/${caseFileId}/documents/${docId}`, data);
   }
 
@@ -241,15 +241,15 @@ class ApiClient {
   }
 
   // Profile Entries
-  async adminGetProfileEntries(params?: Record<string, any>) {
+  async adminGetProfileEntries(params?: Record<string, unknown>) {
     return this.client.get('/admin/profile-entries', { params });
   }
 
-  async adminCreateProfileEntry(data: any) {
+  async adminCreateProfileEntry(data: unknown) {
     return this.client.post('/admin/profile-entries', data);
   }
 
-  async adminUpdateProfileEntry(id: number, data: any) {
+  async adminUpdateProfileEntry(id: number, data: unknown) {
     return this.client.put(`/admin/profile-entries/${id}`, data);
   }
 
@@ -262,11 +262,11 @@ class ApiClient {
   }
 
   // Media
-  async adminGetMedia(params?: Record<string, any>) {
+  async adminGetMedia(params?: Record<string, unknown>) {
     return this.client.get('/admin/media', { params });
   }
 
-  async adminUploadMedia(file: File, data?: any) {
+  async adminUploadMedia(file: File, data?: Record<string, unknown>) {
     const formData = new FormData();
     formData.append('file', file);
     if (data) {
@@ -279,7 +279,7 @@ class ApiClient {
     });
   }
 
-  async adminUpdateMedia(id: number, data: any) {
+  async adminUpdateMedia(id: number, data: unknown) {
     return this.client.put(`/admin/media/${id}`, data);
   }
 
@@ -296,11 +296,11 @@ class ApiClient {
     return this.client.get('/admin/categories');
   }
 
-  async adminCreateCategory(data: any) {
+  async adminCreateCategory(data: unknown) {
     return this.client.post('/admin/categories', data);
   }
 
-  async adminUpdateCategory(id: number, data: any) {
+  async adminUpdateCategory(id: number, data: unknown) {
     return this.client.put(`/admin/categories/${id}`, data);
   }
 
@@ -313,11 +313,11 @@ class ApiClient {
     return this.client.get('/admin/tags');
   }
 
-  async adminCreateTag(data: any) {
+  async adminCreateTag(data: unknown) {
     return this.client.post('/admin/tags', data);
   }
 
-  async adminUpdateTag(id: number, data: any) {
+  async adminUpdateTag(id: number, data: unknown) {
     return this.client.put(`/admin/tags/${id}`, data);
   }
 
@@ -330,11 +330,11 @@ class ApiClient {
     return this.client.get('/admin/publications');
   }
 
-  async adminCreatePublication(data: any) {
+  async adminCreatePublication(data: unknown) {
     return this.client.post('/admin/publications', data);
   }
 
-  async adminUpdatePublication(id: number, data: any) {
+  async adminUpdatePublication(id: number, data: unknown) {
     return this.client.put(`/admin/publications/${id}`, data);
   }
 
@@ -343,7 +343,7 @@ class ApiClient {
   }
 
   // Subscribers
-  async adminGetSubscribers(params?: Record<string, any>) {
+  async adminGetSubscribers(params?: Record<string, unknown>) {
     return this.client.get('/admin/subscribers', { params });
   }
 
@@ -356,11 +356,11 @@ class ApiClient {
   }
 
   // Newsletter Issues
-  async adminGetNewsletterIssues(params?: Record<string, any>) {
+  async adminGetNewsletterIssues(params?: Record<string, unknown>) {
     return this.client.get('/admin/newsletter-issues', { params });
   }
 
-  async adminCreateNewsletterIssue(data: any) {
+  async adminCreateNewsletterIssue(data: unknown) {
     return this.client.post('/admin/newsletter-issues', data);
   }
 
@@ -368,7 +368,7 @@ class ApiClient {
     return this.client.get(`/admin/newsletter-issues/${id}`);
   }
 
-  async adminUpdateNewsletterIssue(id: number, data: any) {
+  async adminUpdateNewsletterIssue(id: number, data: unknown) {
     return this.client.put(`/admin/newsletter-issues/${id}`, data);
   }
 
@@ -393,7 +393,7 @@ class ApiClient {
     return this.client.get('/admin/settings');
   }
 
-  async adminUpdateSettings(data: any) {
+  async adminUpdateSettings(data: unknown) {
     return this.client.put('/admin/settings', data);
   }
 
@@ -402,9 +402,26 @@ class ApiClient {
     return this.client.get('/admin/analytics/summary', { params: { days } });
   }
 
-  async adminGetAnalyticsArticles(params?: Record<string, any>) {
+  async adminGetAnalyticsArticles(params?: Record<string, unknown>) {
     return this.client.get('/admin/analytics/articles', { params });
   }
 }
 
 export const api = new ApiClient();
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  per_page?: number;
+  total: number;
+}
+
+export function getApiErrorMessage(error: unknown, fallback = 'An error occurred'): string {
+  if (axios.isAxiosError<{ message?: string }>(error)) {
+    return error.response?.data?.message || error.message || fallback;
+  }
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return fallback;
+}

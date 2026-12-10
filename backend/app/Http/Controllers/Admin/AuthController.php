@@ -3,15 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\NewLoginAlert;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use PragmaRX\Google2FA\Google2FA;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -25,7 +28,7 @@ class AuthController extends Controller
         ]);
 
         // Rate limiting
-        $key = 'login:' . $request->ip();
+        $key = 'login:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
             throw ValidationException::withMessages([
@@ -35,7 +38,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($request->password, $user->password)) {
             RateLimiter::hit($key, 300); // 5 minutes
             throw ValidationException::withMessages([
                 'email' => 'Invalid credentials.',
@@ -46,20 +49,20 @@ class AuthController extends Controller
 
         // Check 2FA
         if ($user->hasTwoFactorEnabled()) {
-            if (!$request->filled('two_factor_code')) {
+            if (! $request->filled('two_factor_code')) {
                 return response()->json([
                     'two_factor_required' => true,
                     'message' => 'Two-factor authentication code required.',
                 ], 428); // Precondition Required
             }
 
-            $google2fa = new Google2FA();
+            $google2fa = new Google2FA;
             $valid = $google2fa->verifyKey($user->two_factor_secret, $request->two_factor_code);
 
-            if (!$valid) {
+            if (! $valid) {
                 // Check recovery codes
                 $recoveryCodeValid = $user->verifyRecoveryCode($request->two_factor_code);
-                if (!$recoveryCodeValid) {
+                if (! $recoveryCodeValid) {
                     throw ValidationException::withMessages([
                         'two_factor_code' => 'Invalid two-factor authentication code.',
                     ]);
@@ -70,11 +73,26 @@ class AuthController extends Controller
         // Log in the user
         Auth::guard('web')->login($user, $request->boolean('remember'));
 
-        // Regenerate session
-        $request->session()->regenerate();
+        // Regenerate session if stateful
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
 
         // Alert on new login (if different IP)
-        // TODO: Implement email alert
+        $currentIp = (string) $request->ip();
+        $ipCacheKey = "auth:last_login_ip:{$user->id}";
+        $lastIp = Cache::get($ipCacheKey);
+
+        if ($lastIp !== null && $lastIp !== $currentIp) {
+            Mail::to($user->email)->send(new NewLoginAlert(
+                userName: $user->name,
+                ipAddress: $currentIp,
+                userAgent: (string) ($request->userAgent() ?? 'Unknown'),
+                loggedInAt: now()->toIso8601String(),
+            ));
+        }
+
+        Cache::put($ipCacheKey, $currentIp, now()->addDays(90));
 
         return response()->json([
             'user' => [
@@ -89,8 +107,10 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return response()->json(['message' => 'Logged out successfully.']);
     }
@@ -121,13 +141,13 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        if (!Hash::check($request->password, $user->password)) {
+        if (! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'password' => 'Invalid password.',
             ]);
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
         $secret = $google2fa->generateSecretKey();
 
         // Store the pending secret (not confirmed until a valid code is verified).
@@ -162,7 +182,7 @@ class AuthController extends Controller
             'code' => 'required|string|size:6',
         ]);
 
-        if (!Hash::check($request->password, $user->password)) {
+        if (! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'password' => 'Invalid password.',
             ]);
@@ -174,12 +194,12 @@ class AuthController extends Controller
             ]);
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
         $secret = $user->two_factor_secret;
 
         $valid = $google2fa->verifyKey($secret, $request->code);
 
-        if (!$valid) {
+        if (! $valid) {
             throw ValidationException::withMessages([
                 'code' => 'Invalid authentication code.',
             ]);
@@ -203,7 +223,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        if (!$user->hasTwoFactorEnabled()) {
+        if (! $user->hasTwoFactorEnabled()) {
             return response()->json([
                 'message' => 'Two-factor authentication is not enabled.',
             ], 400);
@@ -214,19 +234,19 @@ class AuthController extends Controller
             'code' => 'required|string|size:6',
         ]);
 
-        if (!Hash::check($request->password, $user->password)) {
+        if (! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'password' => 'Invalid password.',
             ]);
         }
 
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
         $valid = $google2fa->verifyKey($user->two_factor_secret, $request->code);
 
-        if (!$valid) {
+        if (! $valid) {
             // Check recovery codes
             $recoveryCodeValid = $user->verifyRecoveryCode($request->code);
-            if (!$recoveryCodeValid) {
+            if (! $recoveryCodeValid) {
                 throw ValidationException::withMessages([
                     'code' => 'Invalid authentication code.',
                 ]);
@@ -250,7 +270,7 @@ class AuthController extends Controller
 
         $valid = $user->verifyRecoveryCode($request->code);
 
-        if (!$valid) {
+        if (! $valid) {
             return response()->json([
                 'message' => 'Invalid recovery code.',
             ], 400);

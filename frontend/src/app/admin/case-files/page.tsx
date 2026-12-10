@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { api } from '@/lib/api';
+import { api, PaginationMeta } from '@/lib/api';
 
 interface CaseFile {
   id: number;
@@ -19,7 +19,7 @@ interface CaseFile {
 
 export default function AdminCaseFilesPage() {
   const [caseFiles, setCaseFiles] = useState<CaseFile[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     status: '',

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { format } from 'date-fns';
 import { api } from '@/lib/api';
 
 interface AnalyticsSummary {

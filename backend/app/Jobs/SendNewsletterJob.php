@@ -26,16 +26,18 @@ class SendNewsletterJob implements ShouldQueue
     {
         $issue = NewsletterIssue::find($this->issueId);
 
-        if (!$issue) {
+        if (! $issue) {
             Log::error('Newsletter issue not found', ['issue_id' => $this->issueId]);
+
             return;
         }
 
-        if (!$issue->isSending()) {
+        if (! $issue->isSending()) {
             Log::warning('Newsletter issue not in sending state', [
                 'issue_id' => $this->issueId,
                 'status' => $issue->status,
             ]);
+
             return;
         }
 
@@ -47,6 +49,7 @@ class SendNewsletterJob implements ShouldQueue
                 'sent_at' => now(),
                 'recipient_count' => 0,
             ]);
+
             return;
         }
 
@@ -56,7 +59,7 @@ class SendNewsletterJob implements ShouldQueue
         foreach ($chunks as $chunk) {
             foreach ($chunk as $subscriber) {
                 try {
-                    if (!$subscriber->unsubscribe_token_hash) {
+                    if (! $subscriber->unsubscribe_token_hash) {
                         $unsubscribeToken = Subscriber::generateToken();
                         $subscriber->setUnsubscribeToken($unsubscribeToken);
                         $subscriber->save();
@@ -64,7 +67,7 @@ class SendNewsletterJob implements ShouldQueue
                         $unsubscribeToken = $subscriber->getRawOriginal('unsubscribe_token_hash');
                     }
 
-                    $unsubscribeUrl = rtrim(config('app.frontend_url'), '/') . "/newsletter/unsubscribe/{$unsubscribeToken}";
+                    $unsubscribeUrl = rtrim(config('app.frontend_url'), '/')."/newsletter/unsubscribe/{$unsubscribeToken}";
 
                     Mail::to($subscriber->email)
                         ->queue(new NewsletterIssueMail($issue, $subscriber, $unsubscribeUrl));

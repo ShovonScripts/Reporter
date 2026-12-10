@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
 
 interface Publication {
   id: number;
@@ -12,7 +12,7 @@ interface Publication {
 
 export default function AdminPublicationsPage() {
   const [publications, setPublications] = useState<Publication[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Publication | null>(null);
@@ -77,8 +77,8 @@ export default function AdminPublicationsPage() {
 
       setDialogOpen(false);
       loadPublications();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save publication');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Failed to save publication'));
     }
   };
 

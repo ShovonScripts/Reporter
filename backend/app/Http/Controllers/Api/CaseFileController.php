@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\CaseFile;
-use App\Models\Article;
+use App\Models\PageViewsDaily;
 use Illuminate\Http\JsonResponse;
 
 class CaseFileController extends Controller
@@ -42,15 +42,15 @@ class CaseFileController extends Controller
                 },
                 'documents' => function ($query) {
                     $query->with('media:id,path,mime,alt_text,credit,caption,rights_confirmed')
-                          ->where('is_public', true)
-                          ->orderBy('position');
+                        ->where('is_public', true)
+                        ->orderBy('position');
                 },
             ])
             ->where('slug', $slug)
             ->firstOrFail();
 
         // Increment view count
-        \App\Models\PageViewsDaily::incrementViews($caseFile->slug, null);
+        PageViewsDaily::incrementViews($caseFile->slug, null);
 
         return response()->json($this->transformCaseFile($caseFile, true));
     }

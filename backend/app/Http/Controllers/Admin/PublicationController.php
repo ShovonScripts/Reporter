@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Publication;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class PublicationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
         $publications = Publication::orderBy('name')->paginate(50);
+
         return response()->json($publications);
     }
 
@@ -25,16 +26,18 @@ class PublicationController extends Controller
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+            $validated['slug'] = Str::slug($validated['name']);
         }
 
         $publication = Publication::create($validated);
+
         return response()->json($publication, 201);
     }
 
     public function show(int $id): JsonResponse
     {
         $publication = Publication::findOrFail($id);
+
         return response()->json($publication);
     }
 
@@ -44,11 +47,12 @@ class PublicationController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
-            'slug' => 'sometimes|string|max:255|unique:publications,slug,' . $id,
+            'slug' => 'sometimes|string|max:255|unique:publications,slug,'.$id,
             'website_url' => 'nullable|url|max:500',
         ]);
 
         $publication->update($validated);
+
         return response()->json($publication);
     }
 
@@ -56,6 +60,7 @@ class PublicationController extends Controller
     {
         $publication = Publication::findOrFail($id);
         $publication->delete();
+
         return response()->json(['message' => 'Publication deleted.']);
     }
 }

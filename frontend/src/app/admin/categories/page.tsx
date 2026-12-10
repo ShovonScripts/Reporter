@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
 
 interface Category {
   id: number;
@@ -13,7 +13,7 @@ interface Category {
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
@@ -80,8 +80,8 @@ export default function AdminCategoriesPage() {
 
       setDialogOpen(false);
       loadCategories();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save category');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Failed to save category'));
     }
   };
 

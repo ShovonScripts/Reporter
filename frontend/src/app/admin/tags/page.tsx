@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '@/lib/api';
+import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
 
 interface Tag {
   id: number;
@@ -11,7 +11,7 @@ interface Tag {
 
 export default function AdminTagsPage() {
   const [tags, setTags] = useState<Tag[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Tag | null>(null);
@@ -71,8 +71,8 @@ export default function AdminTagsPage() {
 
       setDialogOpen(false);
       loadTags();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save tag');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Failed to save tag'));
     }
   };
 

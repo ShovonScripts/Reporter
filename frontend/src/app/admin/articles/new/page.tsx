@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { api, getApiErrorMessage } from '@/lib/api';
 
 // HTML form inputs always hand back strings; coerce them to the types the API expects.
 const optionalId = z.preprocess(
@@ -59,12 +59,25 @@ const articleSchema = z.object({
 
 type ArticleForm = z.infer<typeof articleSchema>;
 
+interface NamedOption {
+  id: number;
+  name: string;
+}
+
+interface MediaOption {
+  id: number;
+  path: string;
+  mime: string;
+  alt_text: string | null;
+  rights_confirmed: boolean;
+}
+
 export default function NewArticlePage() {
   const router = useRouter();
-  const [categories, setCategories] = useState<any[]>([]);
-  const [tags, setTags] = useState<any[]>([]);
-  const [publications, setPublications] = useState<any[]>([]);
-  const [media, setMedia] = useState<any[]>([]);
+  const [categories, setCategories] = useState<NamedOption[]>([]);
+  const [tags, setTags] = useState<NamedOption[]>([]);
+  const [publications, setPublications] = useState<NamedOption[]>([]);
+  const [media, setMedia] = useState<MediaOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -73,8 +86,8 @@ export default function NewArticlePage() {
     handleSubmit,
     watch,
     formState: { errors },
-  } = useForm<ArticleForm>({
-    resolver: zodResolver(articleSchema) as any,
+  } = useForm<z.input<typeof articleSchema>, unknown, ArticleForm>({
+    resolver: zodResolver(articleSchema),
     defaultValues: {
       type: 'external',
       status: 'draft',
@@ -112,7 +125,7 @@ export default function NewArticlePage() {
     }
   };
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: ArticleForm) => {
     setSaving(true);
     try {
       const payload = {
@@ -135,9 +148,9 @@ export default function NewArticlePage() {
       const response = await api.adminCreateArticle(payload);
       router.push(`/admin/articles/${response.data.id}`);
       router.refresh();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Failed to create article:', error);
-      alert(error.response?.data?.message || 'Failed to create article');
+      alert(getApiErrorMessage(error, 'Failed to create article'));
     } finally {
       setSaving(false);
     }
@@ -225,7 +238,7 @@ export default function NewArticlePage() {
                 <label className="label">Publication <span className="text-red-500">*</span></label>
                 <select {...register('publication_id')} className="input">
                   <option value="">Select publication</option>
-                  {publications.map((p: any) => (
+                  {publications.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
                 </select>
@@ -283,7 +296,7 @@ export default function NewArticlePage() {
               multiple
               className="input min-h-[120px]"
             >
-              {categories.map((c: any) => (
+              {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
@@ -294,7 +307,7 @@ export default function NewArticlePage() {
             <label className="label">Primary Category</label>
             <select {...register('primary_category_id')} className="input">
               <option value="">Auto (first selected above)</option>
-              {categories.map((c: any) => (
+              {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
@@ -307,7 +320,7 @@ export default function NewArticlePage() {
               multiple
               className="input min-h-[120px]"
             >
-              {tags.map((t: any) => (
+              {tags.map((t) => (
                 <option key={t.id} value={t.id}>{t.name}</option>
               ))}
             </select>
@@ -320,7 +333,7 @@ export default function NewArticlePage() {
             <label className="label">Featured Image</label>
             <select {...register('featured_media_id')} className="input">
               <option value="">None</option>
-              {media.filter((m: any) => m.mime.startsWith('image/') && m.rights_confirmed).map((m: any) => (
+              {media.filter((m) => m.mime.startsWith('image/') && m.rights_confirmed).map((m) => (
                 <option key={m.id} value={m.id}>{m.alt_text || m.path}</option>
               ))}
             </select>
@@ -330,7 +343,7 @@ export default function NewArticlePage() {
             <label className="label">Open Graph Image</label>
             <select {...register('og_media_id')} className="input">
               <option value="">None</option>
-              {media.filter((m: any) => m.mime.startsWith('image/') && m.rights_confirmed).map((m: any) => (
+              {media.filter((m) => m.mime.startsWith('image/') && m.rights_confirmed).map((m) => (
                 <option key={m.id} value={m.id}>{m.alt_text || m.path}</option>
               ))}
             </select>

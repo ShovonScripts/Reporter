@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { api } from '@/lib/api';
+import { api, getApiErrorMessage, PaginationMeta } from '@/lib/api';
 
 interface NewsletterIssue {
   id: number;
@@ -25,7 +25,7 @@ const statusColors: Record<string, string> = {
 
 export default function AdminNewsletterPage() {
   const [issues, setIssues] = useState<NewsletterIssue[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({ status: '', page: 1 });
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -72,19 +72,6 @@ export default function AdminNewsletterPage() {
     setDialogOpen(true);
   };
 
-  const openEdit = (issue: NewsletterIssue) => {
-    setEditing(issue);
-    setFormData({
-      subject: issue.subject,
-      preview_text: issue.preview_text || '',
-      body_html: issue.body_html,
-      status: issue.status === 'sent' ? 'draft' : issue.status,
-      scheduled_for: issue.scheduled_for ? issue.scheduled_for.slice(0, 16) : '',
-    });
-    setError('');
-    setDialogOpen(true);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -106,8 +93,8 @@ export default function AdminNewsletterPage() {
 
       setDialogOpen(false);
       loadIssues();
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to save issue');
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, 'Failed to save issue'));
     }
   };
 
@@ -116,8 +103,8 @@ export default function AdminNewsletterPage() {
     try {
       await api.adminSendNewsletterIssue(id);
       loadIssues();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to send');
+    } catch (err: unknown) {
+      alert(getApiErrorMessage(err, 'Failed to send'));
     }
   };
 
@@ -126,8 +113,8 @@ export default function AdminNewsletterPage() {
     try {
       await api.adminScheduleNewsletterIssue(id, scheduledFor);
       loadIssues();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to schedule');
+    } catch (err: unknown) {
+      alert(getApiErrorMessage(err, 'Failed to schedule'));
     }
   };
 
@@ -137,8 +124,8 @@ export default function AdminNewsletterPage() {
     try {
       await api.adminTestSendNewsletterIssue(id, email);
       alert('Test email sent (logged only)');
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to send test');
+    } catch (err: unknown) {
+      alert(getApiErrorMessage(err, 'Failed to send test'));
     }
   };
 
@@ -147,8 +134,8 @@ export default function AdminNewsletterPage() {
     try {
       await api.adminDeleteNewsletterIssue(id);
       loadIssues();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to delete');
+    } catch (err: unknown) {
+      alert(getApiErrorMessage(err, 'Failed to delete'));
     }
   };
 

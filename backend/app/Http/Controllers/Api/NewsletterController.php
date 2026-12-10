@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Mail\NewsletterConfirmation;
-use App\Models\Subscriber;
 use App\Models\SiteSetting;
+use App\Models\Subscriber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -75,7 +75,7 @@ class NewsletterController extends Controller
             }
         }
 
-        if (!$subscriber) {
+        if (! $subscriber) {
             return response()->json([
                 'message' => 'Invalid or expired confirmation link.',
             ], 400);
@@ -108,7 +108,7 @@ class NewsletterController extends Controller
             }
         }
 
-        if (!$subscriber) {
+        if (! $subscriber) {
             return response()->json([
                 'message' => 'Invalid or expired unsubscribe link.',
             ], 400);
@@ -131,11 +131,11 @@ class NewsletterController extends Controller
 
     private function sendConfirmationEmail(Subscriber $subscriber, ?string $token = null): void
     {
-        if (!$token) {
+        if (! $token) {
             return;
         }
 
-        $confirmUrl = rtrim(config('app.frontend_url'), '/') . "/newsletter/confirm/{$token}";
+        $confirmUrl = rtrim(config('app.frontend_url'), '/')."/newsletter/confirm/{$token}";
 
         Mail::to($subscriber->email)
             ->queue(new NewsletterConfirmation($subscriber, $confirmUrl));

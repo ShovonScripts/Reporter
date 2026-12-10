@@ -6,7 +6,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import axios from 'axios';
+import { api, getApiErrorMessage } from '@/lib/api';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -64,17 +65,17 @@ function LoginForm() {
         router.push(callbackUrl);
         router.refresh();
       } else if (step === '2fa') {
-        const response = await api.login(data.email, data.password, data.two_factor_code, data.remember);
+        await api.login(data.email, data.password, data.two_factor_code, data.remember);
         router.push(callbackUrl);
         router.refresh();
       }
-    } catch (err: any) {
-      if (err.response?.status === 428) {
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err) && err.response?.status === 428) {
         // 2FA required
         setStep('2fa');
         setValue('two_factor_code', '');
       } else {
-        setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+        setError(getApiErrorMessage(err, 'Login failed. Please check your credentials.'));
       }
     } finally {
       setIsLoading(false);

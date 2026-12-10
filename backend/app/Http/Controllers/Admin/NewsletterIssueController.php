@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendNewsletterJob;
 use App\Mail\NewsletterIssue as NewsletterIssueMail;
 use App\Models\NewsletterIssue;
 use App\Models\Subscriber;
@@ -10,8 +11,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Queue;
-use App\Jobs\SendNewsletterJob;
 
 class NewsletterIssueController extends Controller
 {
@@ -53,6 +52,7 @@ class NewsletterIssueController extends Controller
     public function show(int $id): JsonResponse
     {
         $issue = NewsletterIssue::findOrFail($id);
+
         return response()->json($issue);
     }
 
@@ -75,7 +75,7 @@ class NewsletterIssueController extends Controller
         }
 
         $status = $validated['status'] ?? $issue->status;
-        if ($status === 'scheduled' && empty($validated['scheduled_for']) && !$issue->scheduled_for) {
+        if ($status === 'scheduled' && empty($validated['scheduled_for']) && ! $issue->scheduled_for) {
             return response()->json([
                 'message' => 'Scheduled issues require a scheduled_for date.',
             ], 422);
@@ -97,6 +97,7 @@ class NewsletterIssueController extends Controller
         }
 
         $issue->delete();
+
         return response()->json(['message' => 'Newsletter issue deleted.']);
     }
 
@@ -104,7 +105,7 @@ class NewsletterIssueController extends Controller
     {
         $issue = NewsletterIssue::findOrFail($id);
 
-        if (!$issue->isDraft() && !$issue->isScheduled()) {
+        if (! $issue->isDraft() && ! $issue->isScheduled()) {
             return response()->json([
                 'message' => 'Only draft or scheduled issues can be sent.',
             ], 422);
@@ -125,7 +126,7 @@ class NewsletterIssueController extends Controller
             'scheduled_for' => 'required|date|after:now',
         ]);
 
-        if (!$issue->isDraft()) {
+        if (! $issue->isDraft()) {
             return response()->json([
                 'message' => 'Only draft issues can be scheduled.',
             ], 422);
@@ -149,7 +150,7 @@ class NewsletterIssueController extends Controller
 
         $subscriber = Subscriber::where('email', $request->test_email)->first();
 
-        if (!$subscriber) {
+        if (! $subscriber) {
             $subscriber = new Subscriber([
                 'email' => $request->test_email,
                 'status' => 'confirmed',
@@ -160,7 +161,7 @@ class NewsletterIssueController extends Controller
         $subscriber->setUnsubscribeToken($unsubscribeToken);
         $subscriber->save();
 
-        $unsubscribeUrl = rtrim(config('app.frontend_url'), '/') . "/newsletter/unsubscribe/{$unsubscribeToken}";
+        $unsubscribeUrl = rtrim(config('app.frontend_url'), '/')."/newsletter/unsubscribe/{$unsubscribeToken}";
 
         Mail::to($request->test_email)
             ->send(new NewsletterIssueMail($issue, $subscriber, $unsubscribeUrl));

@@ -74,16 +74,16 @@ class CaseFile extends Model
 
     public function hasOverview(): bool
     {
-        return !empty($this->overview_html);
+        return ! empty($this->overview_html);
     }
 
     public function hasMethods(): bool
     {
-        return !empty($this->methods_html);
+        return ! empty($this->methods_html);
     }
 
     public function hasImpact(): bool
     {
-        return !empty($this->impact_html);
+        return ! empty($this->impact_html);
     }
 }

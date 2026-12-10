@@ -8,8 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Intervention\Image\ImageManager;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 class MediaController extends Controller
 {
@@ -17,7 +17,7 @@ class MediaController extends Controller
 
     public function __construct()
     {
-        $this->imageManager = new ImageManager(new Driver());
+        $this->imageManager = new ImageManager(new Driver);
     }
 
     public function index(Request $request): JsonResponse
@@ -27,8 +27,8 @@ class MediaController extends Controller
         if ($request->filled('q')) {
             $query->where(function ($q) use ($request) {
                 $q->where('path', 'like', "%{$request->q}%")
-                  ->orWhere('alt_text', 'like', "%{$request->q}%")
-                  ->orWhere('credit', 'like', "%{$request->q}%");
+                    ->orWhere('alt_text', 'like', "%{$request->q}%")
+                    ->orWhere('credit', 'like', "%{$request->q}%");
             });
         }
 
@@ -55,8 +55,8 @@ class MediaController extends Controller
         $mime = $file->getMimeType();
 
         // Generate secure filename
-        $filename = Str::random(32) . '.' . $extension;
-        $path = 'uploads/' . date('Y/m') . '/' . $filename;
+        $filename = Str::random(32).'.'.$extension;
+        $path = 'uploads/'.date('Y/m').'/'.$filename;
 
         // Store original file
         Storage::disk('public')->put($path, file_get_contents($file));
@@ -75,7 +75,7 @@ class MediaController extends Controller
 
                 // Generate WebP variant
                 try {
-                    $webpPath = Str::replaceLast('.' . $extension, '.webp', $path);
+                    $webpPath = Str::replaceLast('.'.$extension, '.webp', $path);
                     Storage::disk('public')->put($webpPath, (string) $image->toWebp(85));
                 } catch (\Throwable $e) {
                     \Log::warning('WebP generation failed', ['path' => $path, 'error' => $e->getMessage()]);
@@ -83,7 +83,7 @@ class MediaController extends Controller
 
                 // Generate AVIF variant (not supported by every GD build)
                 try {
-                    $avifPath = Str::replaceLast('.' . $extension, '.avif', $path);
+                    $avifPath = Str::replaceLast('.'.$extension, '.avif', $path);
                     Storage::disk('public')->put($avifPath, (string) $image->toAvif(75));
                 } catch (\Throwable $e) {
                     \Log::warning('AVIF generation failed', ['path' => $path, 'error' => $e->getMessage()]);
@@ -93,7 +93,7 @@ class MediaController extends Controller
                 foreach ([400, 800, 1200, 1600] as $size) {
                     if ($width > $size) {
                         try {
-                            $resizedPath = Str::replaceLast('.' . $extension, "-{$size}w.webp", $path);
+                            $resizedPath = Str::replaceLast('.'.$extension, "-{$size}w.webp", $path);
                             $resized = $this->imageManager->read($sourcePath)->scaleDown($size);
                             Storage::disk('public')->put($resizedPath, (string) $resized->toWebp(85));
                         } catch (\Throwable $e) {
@@ -130,6 +130,7 @@ class MediaController extends Controller
     public function show(int $id): JsonResponse
     {
         $media = Media::findOrFail($id);
+
         return response()->json($media);
     }
 
@@ -157,18 +158,18 @@ class MediaController extends Controller
         // Delete all variants
         $basePath = $media->path;
         $extension = pathinfo($basePath, PATHINFO_EXTENSION);
-        $baseWithoutExt = Str::replaceLast('.' . $extension, '', $basePath);
+        $baseWithoutExt = Str::replaceLast('.'.$extension, '', $basePath);
 
         $filesToDelete = [
             $basePath,
-            $baseWithoutExt . '.webp',
-            $baseWithoutExt . '.avif',
+            $baseWithoutExt.'.webp',
+            $baseWithoutExt.'.avif',
         ];
 
         // Add responsive sizes
         foreach ([400, 800, 1200, 1600] as $size) {
-            $filesToDelete[] = $baseWithoutExt . "-{$size}w.{$extension}";
-            $filesToDelete[] = $baseWithoutExt . "-{$size}w.webp";
+            $filesToDelete[] = $baseWithoutExt."-{$size}w.{$extension}";
+            $filesToDelete[] = $baseWithoutExt."-{$size}w.webp";
         }
 
         foreach ($filesToDelete as $filePath) {

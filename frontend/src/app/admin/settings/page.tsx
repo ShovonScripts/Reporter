@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -35,10 +35,9 @@ export default function AdminSettingsPage() {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors },
-  } = useForm<SettingsForm>({
-    resolver: zodResolver(settingsSchema) as any,
+  } = useForm<z.input<typeof settingsSchema>, unknown, SettingsForm>({
+    resolver: zodResolver(settingsSchema),
     defaultValues: {
       journalist_name: '',
       positioning_line: '',
@@ -51,11 +50,7 @@ export default function AdminSettingsPage() {
     },
   });
 
-  useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
+  const loadSettings = useCallback(async () => {
     try {
       const response = await api.adminGetSettings();
       const settings = response.data;
@@ -85,9 +80,13 @@ export default function AdminSettingsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [setValue]);
 
-  const onSubmit = async (data: any) => {
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
+
+  const onSubmit = async (data: SettingsForm) => {
     setSaving(true);
     setMessage(null);
     try {
@@ -119,8 +118,6 @@ export default function AdminSettingsPage() {
       setSaving(false);
     }
   };
-
-  const socialLinks = watch('social_links') || [];
 
   if (loading) {
     return <div className="p-8 text-center text-muted">Loading...</div>;

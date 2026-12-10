@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Tag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class TagController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
         $tags = Tag::orderBy('name')->paginate(50);
+
         return response()->json($tags);
     }
 
@@ -23,16 +25,18 @@ class TagController extends Controller
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+            $validated['slug'] = Str::slug($validated['name']);
         }
 
         $tag = Tag::create($validated);
+
         return response()->json($tag, 201);
     }
 
     public function show(int $id): JsonResponse
     {
         $tag = Tag::findOrFail($id);
+
         return response()->json($tag);
     }
 
@@ -42,10 +46,11 @@ class TagController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:100',
-            'slug' => 'sometimes|string|max:100|unique:tags,slug,' . $id,
+            'slug' => 'sometimes|string|max:100|unique:tags,slug,'.$id,
         ]);
 
         $tag->update($validated);
+
         return response()->json($tag);
     }
 
@@ -53,6 +58,7 @@ class TagController extends Controller
     {
         $tag = Tag::findOrFail($id);
         $tag->delete();
+
         return response()->json(['message' => 'Tag deleted.']);
     }
 }

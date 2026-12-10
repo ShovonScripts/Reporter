@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
-import { api } from '@/lib/api';
+import { api, PaginationMeta } from '@/lib/api';
 
 interface Article {
   id: number;
@@ -20,7 +20,7 @@ interface Article {
 
 export default function AdminArticlesPage() {
   const [articles, setArticles] = useState<Article[]>([]);
-  const [pagination, setPagination] = useState<any>(null);
+  const [pagination, setPagination] = useState<PaginationMeta | null>(null);
   const [loading, setLoading] = useState(true);
   const [filters, setFilters] = useState({
     status: '',

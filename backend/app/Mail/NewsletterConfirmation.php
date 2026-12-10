@@ -22,7 +22,7 @@ class NewsletterConfirmation extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Confirm your subscription to ' . config('app.name'),
+            subject: 'Confirm your subscription to '.config('app.name'),
         );
     }
 

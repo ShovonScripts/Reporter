@@ -22,7 +22,7 @@ class ContactNotification extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New contact message: ' . $this->name,
+            subject: 'New contact message: '.$this->name,
             replyTo: [$this->email => $this->name],
         );
     }

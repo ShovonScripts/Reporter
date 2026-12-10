@@ -31,6 +31,7 @@ class SubscriberController extends Controller
     {
         $subscriber = Subscriber::findOrFail($id);
         $subscriber->delete();
+
         return response()->json(['message' => 'Subscriber removed.']);
     }
 

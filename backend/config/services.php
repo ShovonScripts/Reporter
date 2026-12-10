@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'nextjs' => [
+        'revalidate_url' => env('NEXTJS_REVALIDATE_URL'),
+        'revalidate_secret' => env('NEXTJS_REVALIDATE_SECRET'),
+    ],
+
 ];

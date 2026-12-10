@@ -6,13 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
         $categories = Category::orderBy('position')->orderBy('name')->paginate(50);
+
         return response()->json($categories);
     }
 
@@ -26,19 +27,21 @@ class CategoryController extends Controller
         ]);
 
         if (empty($validated['slug'])) {
-            $validated['slug'] = \Illuminate\Support\Str::slug($validated['name']);
+            $validated['slug'] = Str::slug($validated['name']);
         }
 
         $maxPosition = Category::max('position') ?? -1;
         $validated['position'] = $request->position ?? $maxPosition + 1;
 
         $category = Category::create($validated);
+
         return response()->json($category, 201);
     }
 
     public function show(int $id): JsonResponse
     {
         $category = Category::findOrFail($id);
+
         return response()->json($category);
     }
 
@@ -48,12 +51,13 @@ class CategoryController extends Controller
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:100',
-            'slug' => 'sometimes|string|max:100|unique:categories,slug,' . $id,
+            'slug' => 'sometimes|string|max:100|unique:categories,slug,'.$id,
             'description' => 'nullable|string',
             'position' => 'nullable|integer|min:0',
         ]);
 
         $category->update($validated);
+
         return response()->json($category);
     }
 
@@ -61,6 +65,7 @@ class CategoryController extends Controller
     {
         $category = Category::findOrFail($id);
         $category->delete();
+
         return response()->json(['message' => 'Category deleted.']);
     }
 }
